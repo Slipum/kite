@@ -12,7 +12,6 @@ path = "src/main.rs"
 
 [dependencies]
 kite-core = { path = "../kite-core" }
-kite-net = { path = "../kite-net" }
 
 [lints]
 workspace = true

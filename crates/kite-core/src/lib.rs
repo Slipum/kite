@@ -1,5 +1,7 @@
 //! Pure logic of Kite: no UI, no network.
 
+pub mod model;
+
 /// Version of the Kite workspace, taken from `Cargo.toml`.
 #[must_use]
 pub fn version() -> &'static str {
@@ -12,6 +14,6 @@ mod tests {
 
     #[test]
     fn version_is_not_empty() {
-        assert!(!version().is_empty());
+        assert_ne!(version(), "");
     }
 }

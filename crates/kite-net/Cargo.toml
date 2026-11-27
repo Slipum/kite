@@ -6,8 +6,5 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-[dependencies]
-kite-core = { path = "../kite-core" }
-
 [lints]
 workspace = true

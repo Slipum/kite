@@ -6,7 +6,7 @@ members = ["crates/kite-core", "crates/kite-net", "crates/kite-ui"]
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
-repository = "https://github.com/slipum/kite"
+repository = "https://github.com/Slipum/kite"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
