@@ -2,6 +2,7 @@
 
 pub mod model;
 pub mod storage;
+pub mod variables;
 
 /// Version of the Kite workspace, taken from `Cargo.toml`.
 #[must_use]
