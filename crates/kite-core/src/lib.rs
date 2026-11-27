@@ -1,0 +1,17 @@
+//! Pure logic of Kite: no UI, no network.
+
+/// Version of the Kite workspace, taken from `Cargo.toml`.
+#[must_use]
+pub fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn version_is_not_empty() {
+        assert!(!version().is_empty());
+    }
+}

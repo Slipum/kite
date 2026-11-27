@@ -1,0 +1,2 @@
+# Hard limit from docs/SPEC.md: a function has at most 30 lines.
+too-many-lines-threshold = 30

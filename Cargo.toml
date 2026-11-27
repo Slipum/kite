@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["crates/kite-core", "crates/kite-net", "crates/kite-ui"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/slipum/kite"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Disabled pedantic rules. Each one is noisy for this project:
+module_name_repetitions = "allow" # `request::Request` reads fine
+missing_errors_doc = "allow"      # internal crates, errors are self-explanatory
+missing_panics_doc = "allow"      # we avoid panics; documenting each adds noise

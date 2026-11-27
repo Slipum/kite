@@ -1,0 +1,18 @@
+[package]
+name = "kite-ui"
+description = "Kite desktop app: a fast, open-source HTTP client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "kite"
+path = "src/main.rs"
+
+[dependencies]
+kite-core = { path = "../kite-core" }
+kite-net = { path = "../kite-net" }
+
+[lints]
+workspace = true
