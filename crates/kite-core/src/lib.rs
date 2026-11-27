@@ -1,6 +1,7 @@
 //! Pure logic of Kite: no UI, no network.
 
 pub mod model;
+pub mod storage;
 
 /// Version of the Kite workspace, taken from `Cargo.toml`.
 #[must_use]
