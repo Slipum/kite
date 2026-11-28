@@ -29,8 +29,8 @@ mod tests {
     fn parses_minimal_request_with_defaults() {
         let r: Request = toml::from_str(MINIMAL).unwrap();
         assert_eq!(r.description, "");
-        assert!(r.headers.is_empty());
-        assert!(r.checks.is_empty());
+        assert_eq!(r.headers, []);
+        assert_eq!(r.checks, []);
         assert_eq!(r.body.kind, BodyKind::None);
     }
 

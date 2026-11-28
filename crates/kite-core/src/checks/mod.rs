@@ -88,6 +88,6 @@ mod tests {
 
     #[test]
     fn no_checks_gives_no_results() {
-        assert!(run_checks(&[], Some(&response(200, &[], "", 1))).is_empty());
+        assert_eq!(run_checks(&[], Some(&response(200, &[], "", 1))), []);
     }
 }
