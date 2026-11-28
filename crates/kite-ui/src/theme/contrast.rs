@@ -4,7 +4,11 @@ use eframe::egui::Color32;
 
 fn channel(value: u8) -> f64 {
     let c = f64::from(value) / 255.0;
-    if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
 }
 
 fn luminance(color: Color32) -> f64 {
@@ -36,7 +40,10 @@ mod tests {
 
     #[test]
     fn order_does_not_matter() {
-        let (a, b) = (Color32::from_rgb(10, 20, 30), Color32::from_rgb(200, 210, 220));
+        let (a, b) = (
+            Color32::from_rgb(10, 20, 30),
+            Color32::from_rgb(200, 210, 220),
+        );
         assert!((contrast_ratio(a, b) - contrast_ratio(b, a)).abs() < 1e-9);
     }
 }

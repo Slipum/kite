@@ -10,7 +10,11 @@ const RADIUS: u8 = 8;
 
 /// Colors, corner radius and selection for one theme.
 pub fn visuals(p: &Palette, dark: bool) -> Visuals {
-    let mut v = if dark { Visuals::dark() } else { Visuals::light() };
+    let mut v = if dark {
+        Visuals::dark()
+    } else {
+        Visuals::light()
+    };
     v.panel_fill = p.bg;
     v.window_fill = p.surface;
     v.window_stroke = Stroke::new(1.0, p.border);
@@ -35,7 +39,12 @@ fn widgets(w: &mut Widgets, p: &Palette) {
     style(&mut w.noninteractive, p.surface, line, p.text);
     style(&mut w.inactive, p.surface_alt, line, p.text);
     style(&mut w.hovered, p.border, accent_line, p.text);
-    style(&mut w.active, p.accent.gamma_multiply(0.25), Stroke::new(1.0, p.accent), p.text);
+    style(
+        &mut w.active,
+        p.accent.gamma_multiply(0.25),
+        Stroke::new(1.0, p.accent),
+        p.text,
+    );
     style(&mut w.open, p.surface_alt, accent_line, p.text);
 }
 
@@ -56,9 +65,18 @@ pub fn apply_style(ctx: &Context) {
         style.text_styles = [
             (TextStyle::Heading, fonts::semibold(18.0)),
             (TextStyle::Body, FontId::new(14.0, FontFamily::Proportional)),
-            (TextStyle::Button, FontId::new(14.0, FontFamily::Proportional)),
-            (TextStyle::Small, FontId::new(12.0, FontFamily::Proportional)),
-            (TextStyle::Monospace, FontId::new(13.0, FontFamily::Monospace)),
+            (
+                TextStyle::Button,
+                FontId::new(14.0, FontFamily::Proportional),
+            ),
+            (
+                TextStyle::Small,
+                FontId::new(12.0, FontFamily::Proportional),
+            ),
+            (
+                TextStyle::Monospace,
+                FontId::new(13.0, FontFamily::Monospace),
+            ),
         ]
         .into();
     });

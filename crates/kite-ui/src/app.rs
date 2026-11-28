@@ -76,7 +76,9 @@ impl KiteApp {
         let p = Palette::of(ui);
         header_panel::show(ui, &p, &self.logo);
         let sending = self.job.is_some();
-        let action = card::show(ui, &p, |ui| request_panel::show(ui, &p, &mut self.form, sending));
+        let action = card::show(ui, &p, |ui| {
+            request_panel::show(ui, &p, &mut self.form, sending)
+        });
         options_panel::show(ui, &p, &mut self.options);
         card::show(ui, &p, |ui| response_panel::show(ui, &p, &mut self.state));
         match action {
@@ -90,7 +92,11 @@ impl KiteApp {
 impl eframe::App for KiteApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.poll_job();
-        let frame = Frame::new().fill(ui.visuals().panel_fill).inner_margin(Margin::same(16));
-        CentralPanel::default().frame(frame).show(ui, |ui| self.draw(ui));
+        let frame = Frame::new()
+            .fill(ui.visuals().panel_fill)
+            .inner_margin(Margin::same(16));
+        CentralPanel::default()
+            .frame(frame)
+            .show(ui, |ui| self.draw(ui));
     }
 }

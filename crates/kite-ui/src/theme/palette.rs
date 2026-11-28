@@ -65,7 +65,11 @@ impl Palette {
 
     /// The palette that matches the theme the `Ui` is drawn in.
     pub fn of(ui: &Ui) -> Self {
-        if ui.visuals().dark_mode { Self::dark() } else { Self::light() }
+        if ui.visuals().dark_mode {
+            Self::dark()
+        } else {
+            Self::light()
+        }
     }
 }
 
@@ -81,7 +85,11 @@ mod tests {
         assert!(ratio(p.text_weak, p.surface) >= 4.5, "weak text on surface");
         assert!(ratio(p.on_accent, p.accent) >= 4.5, "text on accent");
         assert!(ratio(p.on_accent, p.danger) >= 4.5, "text on danger");
-        for (name, color) in [("accent", p.accent), ("success", p.success), ("warning", p.warning)] {
+        for (name, color) in [
+            ("accent", p.accent),
+            ("success", p.success),
+            ("warning", p.warning),
+        ] {
             assert!(ratio(color, p.surface) >= 3.0, "{name} on surface");
         }
         for (name, color) in [("danger", p.danger), ("info", p.info), ("purple", p.purple)] {

@@ -18,7 +18,11 @@ pub enum Action {
 pub fn show(ui: &mut Ui, p: &Palette, form: &mut RequestForm, sending: bool) -> Action {
     let action = top_row(ui, p, form, sending);
     section_title::show(ui, p, icons::HEADERS, "Headers (one per line: Name: value)");
-    ui.add(TextEdit::multiline(&mut form.headers_text).desired_rows(3).desired_width(f32::INFINITY));
+    ui.add(
+        TextEdit::multiline(&mut form.headers_text)
+            .desired_rows(3)
+            .desired_width(f32::INFINITY),
+    );
     body_section(ui, p, form);
     action
 }
@@ -50,22 +54,29 @@ fn action_button(ui: &mut Ui, p: &Palette, sending: bool, enter_pressed: bool) -
 }
 
 fn method_combo(ui: &mut Ui, p: &Palette, method: &mut Method) {
-    let selected = RichText::new(method.as_str()).color(method_color(*method, p)).font(semibold(14.0));
-    ComboBox::from_id_salt("method").selected_text(selected).width(100.0).show_ui(ui, |ui| {
-        for candidate in Method::ALL {
-            let label = RichText::new(candidate.as_str()).color(method_color(candidate, p));
-            ui.selectable_value(method, candidate, label);
-        }
-    });
+    let selected = RichText::new(method.as_str())
+        .color(method_color(*method, p))
+        .font(semibold(14.0));
+    ComboBox::from_id_salt("method")
+        .selected_text(selected)
+        .width(100.0)
+        .show_ui(ui, |ui| {
+            for candidate in Method::ALL {
+                let label = RichText::new(candidate.as_str()).color(method_color(candidate, p));
+                ui.selectable_value(method, candidate, label);
+            }
+        });
 }
 
 fn body_section(ui: &mut Ui, p: &Palette, form: &mut RequestForm) {
     section_title::show(ui, p, icons::BODY, "Body");
-    ComboBox::from_id_salt("body_kind").selected_text(form.body_kind.label()).show_ui(ui, |ui| {
-        for kind in BodyKind::ALL {
-            ui.selectable_value(&mut form.body_kind, kind, kind.label());
-        }
-    });
+    ComboBox::from_id_salt("body_kind")
+        .selected_text(form.body_kind.label())
+        .show_ui(ui, |ui| {
+            for kind in BodyKind::ALL {
+                ui.selectable_value(&mut form.body_kind, kind, kind.label());
+            }
+        });
     if form.body_kind != BodyKind::None {
         ui.add(
             TextEdit::multiline(&mut form.body)

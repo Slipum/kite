@@ -91,8 +91,10 @@ mod tests {
     #[test]
     fn every_method_has_its_own_color_in_both_themes() {
         for p in [Palette::dark(), Palette::light()] {
-            let colors: HashSet<Color32> =
-                Method::ALL.iter().map(|method| method_color(*method, &p)).collect();
+            let colors: HashSet<Color32> = Method::ALL
+                .iter()
+                .map(|method| method_color(*method, &p))
+                .collect();
             assert_eq!(colors.len(), Method::ALL.len());
         }
     }

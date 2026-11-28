@@ -11,9 +11,19 @@ const SEMIBOLD: &str = "inter-semibold";
 /// Phosphor icon font as a fallback for icons.
 pub fn install(ctx: &Context) {
     let mut fonts = FontDefinitions::default();
-    fonts.font_data.insert(REGULAR.to_owned(), Arc::new(FontData::from_static(INTER_REGULAR)));
-    fonts.font_data.insert(SEMIBOLD.to_owned(), Arc::new(FontData::from_static(INTER_SEMIBOLD)));
-    fonts.families.entry(FontFamily::Proportional).or_default().insert(0, REGULAR.to_owned());
+    fonts.font_data.insert(
+        REGULAR.to_owned(),
+        Arc::new(FontData::from_static(INTER_REGULAR)),
+    );
+    fonts.font_data.insert(
+        SEMIBOLD.to_owned(),
+        Arc::new(FontData::from_static(INTER_SEMIBOLD)),
+    );
+    fonts
+        .families
+        .entry(FontFamily::Proportional)
+        .or_default()
+        .insert(0, REGULAR.to_owned());
     egui_phosphor::add_to_fonts(&mut fonts, egui_phosphor::Variant::Regular);
     add_semibold_family(&mut fonts);
     ctx.set_fonts(fonts);
@@ -24,7 +34,12 @@ pub fn install(ctx: &Context) {
 fn add_semibold_family(fonts: &mut FontDefinitions) {
     let mut family = vec![SEMIBOLD.to_owned()];
     let fallbacks = &fonts.families[&FontFamily::Proportional];
-    family.extend(fallbacks.iter().filter(|name| name.as_str() != REGULAR).cloned());
+    family.extend(
+        fallbacks
+            .iter()
+            .filter(|name| name.as_str() != REGULAR)
+            .cloned(),
+    );
     fonts.families.insert(semibold_family(), family);
 }
 
@@ -44,7 +59,11 @@ mod tests {
     #[test]
     fn semibold_family_starts_with_semibold_and_keeps_fallbacks() {
         let mut fonts = FontDefinitions::default();
-        fonts.families.entry(FontFamily::Proportional).or_default().insert(0, REGULAR.to_owned());
+        fonts
+            .families
+            .entry(FontFamily::Proportional)
+            .or_default()
+            .insert(0, REGULAR.to_owned());
         add_semibold_family(&mut fonts);
         let family = &fonts.families[&semibold_family()];
         assert_eq!(family[0], SEMIBOLD);

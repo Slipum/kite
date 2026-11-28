@@ -1,5 +1,5 @@
-use eframe::egui::{CornerRadius, Frame, Margin, RichText, Ui};
 use eframe::egui::Color32;
+use eframe::egui::{CornerRadius, Frame, Margin, RichText, Ui};
 
 /// A small rounded label tinted with `color`, such as a status badge.
 pub fn show(ui: &mut Ui, text: &str, color: Color32) {

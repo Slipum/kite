@@ -37,7 +37,11 @@ fn show_view(ui: &mut Ui, p: &Palette, view: &mut ResponseView) {
     status_line(ui, p, view);
     ui.horizontal(|ui| {
         ui.selectable_value(&mut view.tab, Tab::Body, format!("{}  Body", icons::BODY));
-        ui.selectable_value(&mut view.tab, Tab::Headers, format!("{}  Headers", icons::HEADERS));
+        ui.selectable_value(
+            &mut view.tab,
+            Tab::Headers,
+            format!("{}  Headers", icons::HEADERS),
+        );
         if view.tab == Tab::Body && view.pretty.is_some() {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.checkbox(&mut view.show_pretty, format!("{}  Pretty", icons::PRETTY));
@@ -57,7 +61,11 @@ fn status_line(ui: &mut Ui, p: &Palette, view: &ResponseView) {
         chip::show(ui, &format!("{}  {status}", class.icon()), class.color(p));
         let millis = view.response.elapsed.as_millis();
         chip::show(ui, &format!("{}  {millis} ms", icons::TIME), p.text_weak);
-        chip::show(ui, &format!("{}  {}", icons::SIZE, view.size_label()), p.text_weak);
+        chip::show(
+            ui,
+            &format!("{}  {}", icons::SIZE, view.size_label()),
+            p.text_weak,
+        );
         if view.truncated {
             chip::show(ui, "body cut at 1 MB", p.warning);
         }
@@ -65,20 +73,28 @@ fn status_line(ui: &mut Ui, p: &Palette, view: &ResponseView) {
 }
 
 fn body_text(ui: &mut Ui, text: &str) {
-    ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-        let mut shown = text;
-        ui.add(TextEdit::multiline(&mut shown).code_editor().desired_width(f32::INFINITY));
-    });
+    ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            let mut shown = text;
+            ui.add(
+                TextEdit::multiline(&mut shown)
+                    .code_editor()
+                    .desired_width(f32::INFINITY),
+            );
+        });
 }
 
 fn headers_table(ui: &mut Ui, response: &Response) {
-    ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-        Grid::new("response_headers").striped(true).show(ui, |ui| {
-            for header in &response.headers {
-                ui.label(header.name.as_str());
-                ui.label(header.value.as_str());
-                ui.end_row();
-            }
+    ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            Grid::new("response_headers").striped(true).show(ui, |ui| {
+                for header in &response.headers {
+                    ui.label(header.name.as_str());
+                    ui.label(header.value.as_str());
+                    ui.end_row();
+                }
+            });
         });
-    });
 }

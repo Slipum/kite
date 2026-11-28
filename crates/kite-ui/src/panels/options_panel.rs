@@ -10,8 +10,14 @@ pub fn show(ui: &mut Ui, p: &Palette, options: &mut OptionsForm) {
         .font(semibold(13.0))
         .color(p.text_weak);
     CollapsingHeader::new(title).show(ui, |ui| {
-        ui.checkbox(&mut options.follow_redirects, format!("{}  Follow redirects", icons::REDIRECT));
-        ui.checkbox(&mut options.verify_tls, format!("{}  Verify TLS certificates", icons::SECURITY));
+        ui.checkbox(
+            &mut options.follow_redirects,
+            format!("{}  Follow redirects", icons::REDIRECT),
+        );
+        ui.checkbox(
+            &mut options.verify_tls,
+            format!("{}  Verify TLS certificates", icons::SECURITY),
+        );
         ui.horizontal(|ui| {
             ui.label(format!("{}  Timeout, seconds", icons::TIME));
             ui.add(DragValue::new(&mut options.timeout_secs).range(1..=600));

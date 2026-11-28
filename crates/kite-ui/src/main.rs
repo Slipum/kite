@@ -20,7 +20,10 @@ fn main() -> eframe::Result {
         .with_icon(assets::window_icon())
         .with_inner_size([1000.0, 720.0])
         .with_min_inner_size([640.0, 420.0]);
-    let options = eframe::NativeOptions { viewport, ..Default::default() };
+    let options = eframe::NativeOptions {
+        viewport,
+        ..Default::default()
+    };
     eframe::run_native(
         "Kite",
         options,
