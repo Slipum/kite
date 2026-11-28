@@ -11,7 +11,10 @@ name = "kite"
 path = "src/main.rs"
 
 [dependencies]
+eframe = "0.37.0"
 kite-core = { path = "../kite-core" }
+kite-net = { version = "0.1.0", path = "../kite-net" }
+tokio = { version = "1.54.1", features = ["rt-multi-thread"] }
 
 [lints]
 workspace = true

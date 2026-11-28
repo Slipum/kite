@@ -61,8 +61,8 @@ Targets are proposals. Confirm after the first prototype.
 | Area | Choice | Why |
 |---|---|---|
 | Language | Rust (stable) | Speed, safety, single binary. |
-| GUI | egui via eframe | Fast to build, native, small. Weakness: big text editing, so virtualize. |
-| HTTP | reqwest with rustls | No OpenSSL, easy cross-platform builds. |
+| GUI | egui via eframe 0.34 | Fast to build, native, small. Weakness: big text editing, so virtualize. The API changes between releases, so the version is pinned. |
+| HTTP | reqwest 0.13 (rustls by default, `aws-lc-rs` crypto provider) | No OpenSSL. Building `aws-lc-rs` needs a C compiler. |
 | Async | tokio on a background thread | UI thread never blocks; results come back over a channel. |
 | Storage | one TOML file per request | Readable diffs, comments, simple serde. |
 | Tests | built-in `cargo test` | Equivalence-class cases per module. |
@@ -108,6 +108,26 @@ Notes:
 
 ## 8a. Open questions
 
-- Project name (candidates in chat).
 - Syntax highlighting approach.
 - Whether to ship Linux arm64 in the first release.
+
+## 9. Implementation status
+
+| Requirement | Status |
+|---|---|
+| FR-1, FR-2 projects, folders, requests on disk | core done (`storage`), not in the window yet |
+| FR-3 send all HTTP methods | done (`kite-net`), usable from the quick request form |
+| FR-4 edit URL, headers, body | quick form: URL, headers as text, body kinds; no query param table yet |
+| FR-5 environments and variables | core done (`variables`), not in the window yet |
+| FR-6 response viewer | Body (Pretty/raw), Headers, status, time, size; copy and save to file not yet |
+| FR-7 checks | core done (`checks`), not in the window yet |
+| FR-8 network options | done (redirects, timeout, cancel, TLS toggle, proxy); no cookie jar by design |
+| FR-9 tabs, restore edits | planned |
+| FR-10 copy as cURL | planned (`kite-core/curl.rs`) |
+| FR-11 Markdown docs | planned (`kite-core/docs.rs`) |
+| FR-12 settings file, max response size | planned; the 1 MB display limit is a constant for now |
+
+Known limitations of the current build:
+- The whole response body is read into memory before display. A multi-gigabyte response will use that much memory.
+- A new HTTP client is built for every request, so connections are not reused yet.
+- Text areas render the full text every frame. Large bodies (near 1 MB) may feel slow: this is the egui risk named in section 5.

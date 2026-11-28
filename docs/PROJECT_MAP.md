@@ -33,7 +33,7 @@ kite/
 
 | Crate | Responsibility | Depends on |
 |---|---|---|
-| `kite-core` | Data model, project files, variables, checks, cURL export, Markdown docs | serde, serde_json, toml |
+| `kite-core` | Data model, project files, variables, checks, JSON formatting, cURL export, Markdown docs | serde, serde_json, toml |
 | `kite-net` | Build and send HTTP requests, cancel, timeouts, TLS, proxy | kite-core, reqwest, tokio |
 | `kite-ui` | Window, tabs, panels, state, settings | kite-core, kite-net, eframe |
 
@@ -49,26 +49,47 @@ Status: done = implemented with tests, planned = not started.
 | `storage/` | `tree.rs` loads the project tree; `open.rs` opens and creates projects; `folder_ops.rs`, `request_ops.rs`, `node_ops.rs` create, rename, move, delete; `file_name.rs` makes safe file names; `toml_file.rs` reads and writes TOML; `error.rs` | done |
 | `variables/` | `text.rs` replaces `{{name}}` in text; `request.rs` does it for a whole request | done |
 | `checks/` | `mod.rs` runs checks; one file per kind: `status.rs`, `header.rs`, `json_check.rs`, `time.rs`; `json_path.rs` parses paths like `data.items[0].id` | done |
+| `pretty.rs` | Pretty-print a JSON body, keeping key order | done |
 | `curl.rs` | Request to cURL string | planned |
 | `docs.rs` | Project to Markdown | planned |
 
-## `kite-net` modules (planned)
+## `kite-net` modules
 
-| Module | Purpose |
-|---|---|
-| `client.rs` | Build the HTTP client from settings |
-| `send.rs` | Send a resolved request, return a `Response` |
-| `body.rs` | Convert body kinds to wire format |
-| `cancel.rs` | Cancellation handle |
+| Module | Purpose | Status |
+|---|---|---|
+| `lib.rs` | Public API: `build_client`, `send`, `send_cancellable`, `cancel_pair`, `NetOptions`, `NetError`, `Client` | done |
+| `options.rs` | `NetOptions`: timeout, redirects, TLS verification, proxy; validation | done |
+| `client.rs` | Build the HTTP client from options | done |
+| `send.rs` | Send a resolved request, return a `Response` | done |
+| `headers.rs` | Add headers; empty names ignored, duplicates kept | done |
+| `body.rs` | Add the body by kind, default `Content-Type` for JSON and urlencoded | done |
+| `multipart.rs` | Build a multipart form from `name=value` / `name=@path` lines | done |
+| `url.rs` | Trim the URL, assume `http://` without a scheme | done |
+| `cancel.rs` | Cancellation handle and token | done |
+| `error.rs` | `NetError` and error-chain formatting | done |
+| `test_server.rs` | Tiny local HTTP server for tests (test builds only) | done |
 
-## `kite-ui` modules (planned)
+## `kite-ui` modules
 
-| Module | Purpose |
-|---|---|
-| `main.rs` | Entry point |
-| `state/` | App state, background channel |
-| `panels/` | Sidebar tree, request editor, response viewer, environment editor, settings |
-| `widgets/` | Reusable widgets, one per file |
+Current screen: a single "quick request" form (UC-3, UC-4, UC-5, UC-6, UC-12 in part).
+Projects, sidebar tree, tabs, and environments are not in the window yet.
+
+| Module | Purpose | Status |
+|---|---|---|
+| `main.rs` | Entry point, window options | done |
+| `app.rs` | App state (`KiteApp`), polling of the running request, layout | done |
+| `worker.rs` | Tokio runtime on background threads, `Job` with cancel handle and result channel | done |
+| `request_form.rs` | Editable request state, `Name: value` header parsing | done |
+| `options_form.rs` | Editable network options, conversion to `NetOptions` | done |
+| `response_view.rs` | Response prepared for display: text, pretty JSON, size, 1 MB cut-off | done |
+| `panels/request_panel.rs` | Method, URL, headers, body, Send/Cancel | done |
+| `panels/options_panel.rs` | Network options | done |
+| `panels/response_panel.rs` | Status line, Body and Headers tabs | done |
+| `panels/` (sidebar, tabs, environments, settings) | Project tree, request tabs, environment editor | planned |
+| `widgets/` | Reusable widgets, one per file | planned |
+
+Not unit-tested: drawing code in `panels/` (checked by hand). Everything with logic
+(forms, response preparation, worker) has tests.
 
 ## Project folder format (user data)
 

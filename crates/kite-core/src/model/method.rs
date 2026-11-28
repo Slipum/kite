@@ -13,6 +13,33 @@ pub enum Method {
     Options,
 }
 
+impl Method {
+    /// All methods in the order they are shown to the user.
+    pub const ALL: [Self; 7] = [
+        Self::Get,
+        Self::Post,
+        Self::Put,
+        Self::Patch,
+        Self::Delete,
+        Self::Head,
+        Self::Options,
+    ];
+
+    /// The method as written in a request line and in request files.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Get => "GET",
+            Self::Post => "POST",
+            Self::Put => "PUT",
+            Self::Patch => "PATCH",
+            Self::Delete => "DELETE",
+            Self::Head => "HEAD",
+            Self::Options => "OPTIONS",
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -50,5 +77,12 @@ mod tests {
     #[test]
     fn rejects_lowercase_method() {
         assert!(parse("get").is_err());
+    }
+
+    #[test]
+    fn as_str_matches_the_file_format_for_every_method() {
+        for method in Method::ALL {
+            assert_eq!(parse(method.as_str()).unwrap(), method);
+        }
     }
 }

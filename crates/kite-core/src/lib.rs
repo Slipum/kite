@@ -2,6 +2,7 @@
 
 pub mod checks;
 pub mod model;
+pub mod pretty;
 pub mod storage;
 pub mod variables;
 
