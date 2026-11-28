@@ -54,7 +54,13 @@ Planned for the first release:
 ## Supported platforms
 
 <!-- PLATFORMS:START -->
-Filled automatically by CI after the first release.
+| Platform | Architecture | Built on | Packages |
+|---|---|---|---|
+| Linux | aarch64 | Ubuntu 22.04.5 LTS | .deb, .AppImage, .tar.gz |
+| Linux | x86_64 | Ubuntu 22.04.5 LTS | .deb, .AppImage, .tar.gz |
+| Windows | x86_64 | Windows Server (GitHub runner) | .zip |
+| macOS | aarch64 | macOS 26.7.2 | .dmg, .tar.gz |
+| macOS | x86_64 | macOS 26.7.2 | .dmg, .tar.gz |
 <!-- PLATFORMS:END -->
 
 ## Install
