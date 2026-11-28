@@ -1,5 +1,6 @@
 //! Pure logic of Kite: no UI, no network.
 
+pub mod checks;
 pub mod model;
 pub mod storage;
 pub mod variables;

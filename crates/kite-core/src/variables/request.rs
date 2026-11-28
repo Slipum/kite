@@ -39,6 +39,7 @@ mod tests {
                 kind: BodyKind::Json,
                 content: "{\"id\": \"{{key}}\"}".to_owned(),
             },
+            checks: Vec::new(),
         }
     }
 

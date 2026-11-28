@@ -54,6 +54,7 @@ mod tests {
             url: "http://x".to_owned(),
             headers: Vec::new(),
             body: Body::default(),
+            checks: Vec::new(),
         }
     }
 
