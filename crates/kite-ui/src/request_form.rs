@@ -72,7 +72,7 @@ mod tests {
 
     #[test]
     fn skips_lines_without_colon_and_empty_lines() {
-        assert!(parse_headers("no colon\n\n").is_empty());
+        assert_eq!(parse_headers("no colon\n\n"), []);
     }
 
     #[test]
