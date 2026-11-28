@@ -1,29 +1,55 @@
-# Kite
+<p align="center">
+  <img src="assets/icons/kite-1024.png" alt="Kite" width="140">
+</p>
 
-[![CI](https://github.com/Slipum/kite/actions/workflows/ci.yml/badge.svg)](https://github.com/Slipum/kite/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+<h1 align="center">Kite</h1>
 
-A fast, open-source desktop HTTP client written in Rust. A lightweight alternative to Postman.
+<p align="center">
+  A fast, open-source desktop HTTP client written in Rust.<br>
+  A lightweight alternative to Postman.
+</p>
 
-> **Status:** early development. Nothing is released yet.
+<p align="center">
+  <a href="https://github.com/slipum/kite/actions/workflows/ci.yml"><img src="https://github.com/slipum/kite/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/slipum/kite/releases"><img src="https://img.shields.io/github/v/release/slipum/kite?include_prereleases" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
+</p>
+
+> **Status:** early development. The quick request screen works; projects, tabs and environments
+> are being added. See [`docs/SPEC.md`](docs/SPEC.md) for the current status.
+
+<!--
+Add screenshots after running the app, then remove this comment:
+
+<p align="center">
+  <img src="docs/images/screenshot-dark.png" alt="Kite, dark theme" width="48%">
+  <img src="docs/images/screenshot-light.png" alt="Kite, light theme" width="48%">
+</p>
+-->
 
 ## Why Kite
 
-- **Fast.** Native UI, no browser engine, low memory use.
+- **Fast.** Native UI with no browser engine: quick start, low memory use.
 - **Files, not a cloud.** Requests are plain TOML files in a folder. Keep them in git.
 - **Local only.** No accounts, no sync, no telemetry.
+- **Looks right.** Dark and light themes that follow your system, one accent color, icons next to every action.
+  See [`docs/DESIGN.md`](docs/DESIGN.md).
 
-## Planned features (MVP)
+## Features
 
-- All HTTP methods, headers, query params, and body types
+Available now:
+
+- All HTTP methods, headers, and body types: raw, JSON, URL-encoded, multipart, file
+- Response viewer with Pretty JSON, raw body, headers, status, time and size
+- Cancel a running request; redirects, timeout, proxy and TLS verification options
+
+Planned for the first release:
+
 - Folders to group requests, one project per folder
 - Environments and `{{variables}}`
-- Response viewer: Pretty, Raw, Headers
 - Declarative response checks (status, header, JSON path, time)
 - Copy a request as cURL
 - Generate project documentation as Markdown
-
-See [`docs/SPEC.md`](docs/SPEC.md) and [`docs/USE_CASES.md`](docs/USE_CASES.md).
 
 ## Supported platforms
 
@@ -33,13 +59,21 @@ Filled automatically by CI after the first release.
 
 ## Install
 
-Packages will be published with the first release: GitHub Releases, Homebrew, AUR, `.deb`, AppImage.
+Download a package from [GitHub Releases](https://github.com/slipum/kite/releases) and check it against `SHA256SUMS`.
 
-> Binaries are not code-signed. On macOS, run `xattr -d com.apple.quarantine /path/to/kite` once.
+| Platform | Install |
+|---|---|
+| macOS | Open the `.dmg`, drag Kite to Applications. First launch: `xattr -d com.apple.quarantine /Applications/Kite.app` |
+| Ubuntu, Debian | `sudo apt install ./kite_<version>_<arch>.deb` |
+| Any Linux | Make the `.AppImage` executable and run it, or unpack the `.tar.gz` |
+| Windows | Unzip and run `kite.exe` (SmartScreen: More info, Run anyway) |
+
+The binaries are not code-signed. Details in [`docs/RELEASING.md`](docs/RELEASING.md).
+Homebrew and AUR packages are planned.
 
 ## Build from source
 
-Requires the latest stable [Rust](https://rustup.rs).
+Requires the latest stable [Rust](https://rustup.rs) and a C compiler (used by the TLS library).
 
 ```sh
 git clone https://github.com/slipum/kite.git
@@ -48,15 +82,42 @@ cargo build --release
 ./target/release/kite
 ```
 
-Linux GUI build dependencies will be listed here once the UI crate is added.
+On Linux, install the windowing libraries first:
 
-## Project layout
+```sh
+# Debian, Ubuntu
+sudo apt install build-essential cmake libxkbcommon-dev libwayland-dev libx11-dev \
+  libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev
 
-See [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md).
+# Arch
+sudo pacman -S base-devel cmake libxkbcommon wayland libx11 libxcursor libxi libxrandr mesa
+```
 
-## Contributing
+Run the checks before a pull request:
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+```sh
+cargo fmt --all
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+bash scripts/check_file_length.sh
+```
+
+## Documentation
+
+| File | Content |
+|---|---|
+| [`docs/SPEC.md`](docs/SPEC.md) | Goals, requirements, decisions, implementation status |
+| [`docs/USE_CASES.md`](docs/USE_CASES.md) | User flows and test classes |
+| [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md) | Map of crates, modules and files |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Colors, type, icons, logo |
+| [`docs/RELEASING.md`](docs/RELEASING.md) | How releases are built and published |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Code rules and workflow |
+
+## Credits
+
+- [egui](https://github.com/emilk/egui) and eframe for the interface
+- [Phosphor Icons](https://phosphoricons.com) (MIT)
+- [Inter](https://rsms.me/inter/) typeface (SIL Open Font License 1.1)
 
 ## License
 

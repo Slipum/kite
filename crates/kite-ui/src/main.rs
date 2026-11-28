@@ -1,25 +1,32 @@
 //! Kite desktop app entry point.
 
 mod app;
+mod assets;
+mod icons;
 mod options_form;
 mod panels;
 mod request_form;
 mod response_view;
+mod theme;
+mod widgets;
 mod worker;
 
 use eframe::egui;
 
 fn main() -> eframe::Result {
     let viewport = egui::ViewportBuilder::default()
+        .with_title("Kite")
+        .with_app_id("kite")
+        .with_icon(assets::window_icon())
         .with_inner_size([1000.0, 720.0])
-        .with_min_inner_size([600.0, 400.0]);
-    let options = eframe::NativeOptions {
-        viewport,
-        ..Default::default()
-    };
+        .with_min_inner_size([640.0, 420.0]);
+    let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native(
         "Kite",
         options,
-        Box::new(|_cc| Ok(Box::new(app::KiteApp::new()))),
+        Box::new(|cc| {
+            theme::apply(&cc.egui_ctx);
+            Ok(Box::new(app::KiteApp::new(cc)))
+        }),
     )
 }

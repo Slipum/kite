@@ -65,6 +65,7 @@ Targets are proposals. Confirm after the first prototype.
 | HTTP | reqwest 0.13 (rustls by default, `aws-lc-rs` crypto provider) | No OpenSSL. Building `aws-lc-rs` needs a C compiler. |
 | Async | tokio on a background thread | UI thread never blocks; results come back over a channel. |
 | Storage | one TOML file per request | Readable diffs, comments, simple serde. |
+| Fonts and icons | Inter (OFL), Phosphor icon font via `egui-phosphor` (MIT) | Clean technical look, one icon set. See `docs/DESIGN.md`. |
 | Tests | built-in `cargo test` | Equivalence-class cases per module. |
 
 Open: JSON/XML syntax highlighting approach. Decide after a prototype with a 5 MB response.
@@ -95,21 +96,27 @@ Open: JSON/XML syntax highlighting approach. Decide after a prototype with a 5 M
 3. `cargo test`
 4. `scripts/check_file_length.sh`
 
-**CD** (on version tag):
-1. Build release binaries for macOS (arm64, x86_64), Linux (x86_64, and arm64 if feasible), Windows.
-2. Publish to GitHub Releases: archives, `.deb`, AppImage, checksums.
-3. Update the Homebrew tap and the AUR `-bin` package.
-4. Regenerate the "Supported platforms" table in the README from the matrix results. Only versions that actually ran in CI are listed.
+**CD** (on a `v*` tag, see `docs/RELEASING.md`):
+1. Check that the tag equals the version in `Cargo.toml`.
+2. On each target run the tests, build `kite-ui` in release mode, and package:
+   macOS (Apple Silicon, Intel): `.dmg` and `.tar.gz`; Linux (x86_64, aarch64): `.deb`, `.AppImage`, `.tar.gz`;
+   Windows (x86_64): `.zip`.
+3. Publish to GitHub Releases with `SHA256SUMS`.
+4. Regenerate the "Supported platforms" table in the README from the platforms that were actually built.
 
 Notes:
-- GitHub Packages (GHCR, npm, etc.) does not fit a desktop binary. GitHub Releases is the equivalent. A container image makes sense only for a future headless/CLI mode.
-- Binaries are not code-signed (no paid certificates). On macOS the user removes the quarantine flag once. The README explains how.
+- GitHub Packages (GHCR, npm, etc.) does not fit a desktop binary. GitHub Releases is the equivalent.
+  A container image makes sense only for a future headless/CLI mode.
+- Binaries are not code-signed (no paid certificates). macOS apps get an ad-hoc signature.
+  The README explains how to open them.
 - README includes "Build from source" instructions and Linux build dependencies.
+- Homebrew tap and AUR package are not automated yet.
 
 ## 8a. Open questions
 
 - Syntax highlighting approach.
-- Whether to ship Linux arm64 in the first release.
+- Homebrew tap and AUR package: need a separate repository / account and a token.
+- Bundle system libraries into the AppImage, or keep it light.
 
 ## 9. Implementation status
 
@@ -126,6 +133,8 @@ Notes:
 | FR-10 copy as cURL | planned (`kite-core/curl.rs`) |
 | FR-11 Markdown docs | planned (`kite-core/docs.rs`) |
 | FR-12 settings file, max response size | planned; the 1 MB display limit is a constant for now |
+| Visual design | done for the quick request screen: dark and light themes, Inter, Phosphor icons, logo (`docs/DESIGN.md`) |
+| CD | release workflow for macOS, Linux, Windows (`docs/RELEASING.md`); Homebrew and AUR planned |
 
 Known limitations of the current build:
 - The whole response body is read into memory before display. A multi-gigabyte response will use that much memory.

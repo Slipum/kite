@@ -14,14 +14,25 @@ kite/
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
 ├── docs/
-│   ├── SPEC.md                goals, requirements, decisions
+│   ├── SPEC.md                goals, requirements, decisions, status
 │   ├── USE_CASES.md           flows and equivalence classes
-│   └── PROJECT_MAP.md         this file
+│   ├── PROJECT_MAP.md         this file
+│   ├── DESIGN.md              colors, type, icons, logo
+│   ├── RELEASING.md           how releases are built and published
+│   └── images/                README screenshots
+├── assets/
+│   ├── icons/                 logo and app icons (generated)
+│   ├── fonts/                 Inter + license
+│   ├── linux/kite.desktop     Linux launcher entry
+│   └── macos/Info.plist.template
 ├── scripts/
-│   └── check_file_length.sh   fails above 200 lines per file
+│   ├── check_file_length.sh   fails above 200 lines per file
+│   ├── package.sh             builds .dmg, .deb, .AppImage, archives
+│   ├── update_readme_platforms.sh   rewrites the README platform table
+│   └── design/                palette.py, make_icons.py
 ├── .github/
 │   ├── workflows/ci.yml       fmt, clippy, tests, file length
-│   ├── workflows/release.yml  build, package, publish (planned)
+│   ├── workflows/release.yml  build, test, package, publish on a v* tag
 │   └── ISSUE_TEMPLATE/
 └── crates/
     ├── kite-core/             pure logic, no UI, no network
@@ -76,20 +87,22 @@ Projects, sidebar tree, tabs, and environments are not in the window yet.
 
 | Module | Purpose | Status |
 |---|---|---|
-| `main.rs` | Entry point, window options | done |
+| `main.rs` | Entry point, window options, window icon | done |
+| `build.rs` | Embeds `kite.ico` into the Windows executable | done |
 | `app.rs` | App state (`KiteApp`), polling of the running request, layout | done |
+| `assets.rs` | Compiled-in images: window icon, header logo texture | done |
+| `icons.rs` | Icon names mapped to Phosphor glyphs | done |
 | `worker.rs` | Tokio runtime on background threads, `Job` with cancel handle and result channel | done |
 | `request_form.rs` | Editable request state, `Name: value` header parsing | done |
 | `options_form.rs` | Editable network options, conversion to `NetOptions` | done |
 | `response_view.rs` | Response prepared for display: text, pretty JSON, size, 1 MB cut-off | done |
-| `panels/request_panel.rs` | Method, URL, headers, body, Send/Cancel | done |
-| `panels/options_panel.rs` | Network options | done |
-| `panels/response_panel.rs` | Status line, Body and Headers tabs | done |
+| `theme/` | `palette.rs` colors for dark and light, `visuals.rs` egui styles, `fonts.rs` Inter and icon font, `semantic.rs` method and status colors, `contrast.rs` WCAG check (tests only) | done |
+| `widgets/` | One small widget per file: `card`, `chip`, `buttons`, `section_title` | done |
+| `panels/` | `header_panel`, `request_panel`, `options_panel`, `response_panel` | done |
 | `panels/` (sidebar, tabs, environments, settings) | Project tree, request tabs, environment editor | planned |
-| `widgets/` | Reusable widgets, one per file | planned |
 
-Not unit-tested: drawing code in `panels/` (checked by hand). Everything with logic
-(forms, response preparation, worker) has tests.
+Not unit-tested: drawing code in `panels/` and `widgets/` (checked by hand).
+Everything with logic (forms, response preparation, worker, palette contrast, theme values) has tests.
 
 ## Project folder format (user data)
 

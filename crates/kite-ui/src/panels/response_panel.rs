@@ -1,14 +1,16 @@
-use eframe::egui;
+use eframe::egui::{Align, Grid, Layout, RichText, ScrollArea, TextEdit, Ui};
 use kite_core::model::Response;
 
 use crate::app::ResponseState;
+use crate::icons;
 use crate::response_view::{ResponseView, Tab};
+use crate::theme::Palette;
+use crate::theme::semantic::StatusClass;
+use crate::widgets::chip;
 
-pub fn show(ui: &mut egui::Ui, state: &mut ResponseState) {
+pub fn show(ui: &mut Ui, p: &Palette, state: &mut ResponseState) {
     match state {
-        ResponseState::Empty => {
-            ui.weak("Send a request to see the response.");
-        }
+        ResponseState::Empty => empty_state(ui, p),
         ResponseState::Sending => {
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -16,20 +18,30 @@ pub fn show(ui: &mut egui::Ui, state: &mut ResponseState) {
             });
         }
         ResponseState::Failed(message) => {
-            let color = ui.visuals().error_fg_color;
-            ui.colored_label(color, message.as_str());
+            ui.label(RichText::new(format!("{}  {message}", icons::ERROR)).color(p.danger));
         }
-        ResponseState::Done(view) => show_view(ui, view),
+        ResponseState::Done(view) => show_view(ui, p, view),
     }
 }
 
-fn show_view(ui: &mut egui::Ui, view: &mut ResponseView) {
-    status_line(ui, view);
+fn empty_state(ui: &mut Ui, p: &Palette) {
+    ui.vertical_centered(|ui| {
+        ui.add_space(28.0);
+        ui.label(RichText::new(icons::SEND).size(34.0).color(p.text_weak));
+        ui.label(RichText::new("Send a request to see the response").color(p.text_weak));
+        ui.add_space(28.0);
+    });
+}
+
+fn show_view(ui: &mut Ui, p: &Palette, view: &mut ResponseView) {
+    status_line(ui, p, view);
     ui.horizontal(|ui| {
-        ui.selectable_value(&mut view.tab, Tab::Body, "Body");
-        ui.selectable_value(&mut view.tab, Tab::Headers, "Headers");
+        ui.selectable_value(&mut view.tab, Tab::Body, format!("{}  Body", icons::BODY));
+        ui.selectable_value(&mut view.tab, Tab::Headers, format!("{}  Headers", icons::HEADERS));
         if view.tab == Tab::Body && view.pretty.is_some() {
-            ui.checkbox(&mut view.show_pretty, "Pretty");
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.checkbox(&mut view.show_pretty, format!("{}  Pretty", icons::PRETTY));
+            });
         }
     });
     match view.tab {
@@ -38,51 +50,35 @@ fn show_view(ui: &mut egui::Ui, view: &mut ResponseView) {
     }
 }
 
-fn status_line(ui: &mut egui::Ui, view: &ResponseView) {
+fn status_line(ui: &mut Ui, p: &Palette, view: &ResponseView) {
     ui.horizontal(|ui| {
         let status = view.response.status;
-        ui.colored_label(status_color(status), status.to_string());
-        ui.label(format!("{} ms", view.response.elapsed.as_millis()));
-        ui.label(view.size_label());
+        let class = StatusClass::of(status);
+        chip::show(ui, &format!("{}  {status}", class.icon()), class.color(p));
+        let millis = view.response.elapsed.as_millis();
+        chip::show(ui, &format!("{}  {millis} ms", icons::TIME), p.text_weak);
+        chip::show(ui, &format!("{}  {}", icons::SIZE, view.size_label()), p.text_weak);
         if view.truncated {
-            ui.weak("(body cut at 1 MB)");
+            chip::show(ui, "body cut at 1 MB", p.warning);
         }
     });
 }
 
-fn status_color(status: u16) -> egui::Color32 {
-    match status {
-        200..=299 => egui::Color32::from_rgb(60, 170, 80),
-        300..=399 => egui::Color32::from_rgb(70, 130, 210),
-        _ => egui::Color32::from_rgb(210, 70, 70),
-    }
+fn body_text(ui: &mut Ui, text: &str) {
+    ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        let mut shown = text;
+        ui.add(TextEdit::multiline(&mut shown).code_editor().desired_width(f32::INFINITY));
+    });
 }
 
-fn body_text(ui: &mut egui::Ui, text: &str) {
-    egui::ScrollArea::vertical()
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            let mut shown = text;
-            ui.add(
-                egui::TextEdit::multiline(&mut shown)
-                    .code_editor()
-                    .desired_width(f32::INFINITY),
-            );
+fn headers_table(ui: &mut Ui, response: &Response) {
+    ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        Grid::new("response_headers").striped(true).show(ui, |ui| {
+            for header in &response.headers {
+                ui.label(header.name.as_str());
+                ui.label(header.value.as_str());
+                ui.end_row();
+            }
         });
-}
-
-fn headers_table(ui: &mut egui::Ui, response: &Response) {
-    egui::ScrollArea::vertical()
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            egui::Grid::new("response_headers")
-                .striped(true)
-                .show(ui, |ui| {
-                    for header in &response.headers {
-                        ui.label(header.name.as_str());
-                        ui.label(header.value.as_str());
-                        ui.end_row();
-                    }
-                });
-        });
+    });
 }

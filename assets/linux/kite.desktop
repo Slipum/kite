@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kite
+GenericName=HTTP Client
+Comment=A fast, open-source HTTP client
+Exec=kite
+Icon=kite
+Terminal=false
+Categories=Development;Network;
+Keywords=http;api;rest;request;postman;
+StartupWMClass=kite

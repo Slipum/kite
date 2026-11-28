@@ -1,11 +1,14 @@
-use eframe::egui;
+use eframe::egui::{self, CentralPanel, Frame, Margin};
 use kite_net::NetError;
 
+use crate::assets;
 use crate::options_form::OptionsForm;
 use crate::panels::request_panel::{self, Action};
-use crate::panels::{options_panel, response_panel};
+use crate::panels::{header_panel, options_panel, response_panel};
 use crate::request_form::RequestForm;
 use crate::response_view::{MAX_SHOWN_BYTES, ResponseView};
+use crate::theme::Palette;
+use crate::widgets::card;
 use crate::worker::{Job, Worker};
 
 /// What the response area shows.
@@ -22,16 +25,18 @@ pub struct KiteApp {
     options: OptionsForm,
     job: Option<Job>,
     state: ResponseState,
+    logo: egui::TextureHandle,
 }
 
 impl KiteApp {
-    pub fn new() -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         Self {
             worker: Worker::new(),
             form: RequestForm::default(),
             options: OptionsForm::default(),
             job: None,
             state: ResponseState::Empty,
+            logo: assets::logo_texture(&cc.egui_ctx),
         }
     }
 
@@ -68,10 +73,12 @@ impl KiteApp {
     }
 
     fn draw(&mut self, ui: &mut egui::Ui) {
-        let action = request_panel::show(ui, &mut self.form, self.job.is_some());
-        options_panel::show(ui, &mut self.options);
-        ui.separator();
-        response_panel::show(ui, &mut self.state);
+        let p = Palette::of(ui);
+        header_panel::show(ui, &p, &self.logo);
+        let sending = self.job.is_some();
+        let action = card::show(ui, &p, |ui| request_panel::show(ui, &p, &mut self.form, sending));
+        options_panel::show(ui, &p, &mut self.options);
+        card::show(ui, &p, |ui| response_panel::show(ui, &p, &mut self.state));
         match action {
             Action::Send => self.send(&ui.ctx().clone()),
             Action::Cancel => self.cancel(),
@@ -83,6 +90,7 @@ impl KiteApp {
 impl eframe::App for KiteApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.poll_job();
-        egui::CentralPanel::default().show(ui, |ui| self.draw(ui));
+        let frame = Frame::new().fill(ui.visuals().panel_fill).inner_margin(Margin::same(16));
+        CentralPanel::default().frame(frame).show(ui, |ui| self.draw(ui));
     }
 }
