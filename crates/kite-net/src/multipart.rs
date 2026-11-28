@@ -30,8 +30,7 @@ async fn build_part(value: &str) -> Result<Part, NetError> {
         .map_err(|error| NetError::InvalidBody(format!("cannot read file `{path}`: {error}")))?;
     let file_name = Path::new(path)
         .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or(String::new(), |name| name.to_string_lossy().into_owned());
     Ok(Part::bytes(bytes).file_name(file_name))
 }
 
