@@ -9,7 +9,7 @@ mod visuals;
 
 use eframe::egui::{Context, Theme};
 
-pub use fonts::semibold;
+pub use fonts::bold;
 pub use palette::Palette;
 
 /// Installs fonts and both themes. egui picks dark or light from the system.

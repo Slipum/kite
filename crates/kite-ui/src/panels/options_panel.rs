@@ -1,30 +1,25 @@
-use eframe::egui::{CollapsingHeader, DragValue, RichText, Ui};
+use eframe::egui::{DragValue, RichText, Ui};
 
 use crate::icons;
 use crate::options_form::OptionsForm;
-use crate::theme::{Palette, semibold};
+use crate::theme::{Palette, bold};
+use crate::widgets::inputs;
 
-/// Collapsible network options.
+/// Network options for every request.
 pub fn show(ui: &mut Ui, p: &Palette, options: &mut OptionsForm) {
-    let title = RichText::new(format!("{}  Network options", icons::SETTINGS))
-        .font(semibold(13.0))
-        .color(p.text_weak);
-    CollapsingHeader::new(title).show(ui, |ui| {
-        ui.checkbox(
-            &mut options.follow_redirects,
-            format!("{}  Follow redirects", icons::REDIRECT),
-        );
-        ui.checkbox(
-            &mut options.verify_tls,
-            format!("{}  Verify TLS certificates", icons::SECURITY),
-        );
-        ui.horizontal(|ui| {
-            ui.label(format!("{}  Timeout, seconds", icons::TIME));
-            ui.add(DragValue::new(&mut options.timeout_secs).range(1..=600));
-        });
-        ui.horizontal(|ui| {
-            ui.label("Proxy (empty: system settings)");
-            ui.text_edit_singleline(&mut options.proxy);
-        });
+    ui.checkbox(
+        &mut options.follow_redirects,
+        format!("{}  Follow redirects", icons::REDIRECT),
+    );
+    ui.checkbox(
+        &mut options.verify_tls,
+        format!("{}  Verify TLS certificates", icons::SECURITY),
+    );
+    ui.horizontal(|ui| {
+        ui.label(format!("{}  Timeout, seconds", icons::TIME));
+        ui.add(DragValue::new(&mut options.timeout_secs).range(1..=600));
     });
+    ui.label(RichText::new("Proxy").font(bold(15.0)).color(p.text_weak));
+    let width = ui.available_width();
+    inputs::single(ui, &mut options.proxy, "empty: use system settings", width);
 }

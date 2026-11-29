@@ -1,21 +1,32 @@
-use eframe::egui::{Button, Color32, CornerRadius, Response, RichText, Ui, vec2};
+use eframe::egui::{Button, Color32, CornerRadius, Response, RichText, Stroke, Ui, vec2};
 
-use crate::theme::{Palette, semibold};
+use crate::theme::{Palette, bold};
 
-/// The main action: accent-colored, with an icon.
+/// The main action: bright accent fill, with an icon.
 pub fn primary(ui: &mut Ui, p: &Palette, icon: &str, label: &str) -> Response {
-    filled(ui, p.accent, p.on_accent, &format!("{icon}  {label}"))
-}
-
-/// A destructive or stopping action.
-pub fn danger(ui: &mut Ui, p: &Palette, icon: &str, label: &str) -> Response {
-    filled(ui, p.danger, p.on_accent, &format!("{icon}  {label}"))
-}
-
-fn filled(ui: &mut Ui, fill: Color32, text: Color32, label: &str) -> Response {
-    let text = RichText::new(label).color(text).font(semibold(14.0));
+    let text = RichText::new(format!("{icon}  {label}"))
+        .color(p.on_accent)
+        .font(bold(16.0));
     let button = Button::new(text)
-        .fill(fill)
-        .corner_radius(CornerRadius::same(8));
-    ui.add(button.min_size(vec2(96.0, 32.0)))
+        .fill(p.accent)
+        .corner_radius(CornerRadius::same(10));
+    ui.add(button.min_size(vec2(116.0, 42.0)))
+}
+
+/// A quiet action next to a primary one, such as Cancel.
+pub fn secondary(ui: &mut Ui, p: &Palette, icon: &str, label: &str) -> Response {
+    let text = RichText::new(format!("{icon}  {label}"))
+        .color(p.text)
+        .font(bold(16.0));
+    let button = Button::new(text)
+        .fill(p.surface_alt)
+        .stroke(Stroke::new(1.0, p.border))
+        .corner_radius(CornerRadius::same(10));
+    ui.add(button.min_size(vec2(116.0, 42.0)))
+}
+
+/// An icon-only button without a frame, for row actions.
+pub fn icon(ui: &mut Ui, color: Color32, glyph: &str) -> Response {
+    let text = RichText::new(glyph).color(color).size(18.0);
+    ui.add(Button::new(text).frame(false).min_size(vec2(36.0, 36.0)))
 }

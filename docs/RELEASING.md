@@ -15,7 +15,7 @@ Releases are built by GitHub Actions (`.github/workflows/release.yml`) when you 
 
 The workflow checks that the tag equals the version in `Cargo.toml`, then builds on every target,
 runs the tests, packages, and publishes a GitHub Release with checksums.
-It also rewrites the "Supported platforms" table in `README.md` and pushes that commit to `main`.
+It also rewrites the "Supported platforms" badges (shields.io) in `README.md` and pushes that commit to `main`.
 If `main` is protected, allow `github-actions[bot]` to push, or the last job will fail (the release itself is already published).
 
 ## What is published

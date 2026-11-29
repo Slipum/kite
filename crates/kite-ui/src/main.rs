@@ -2,11 +2,13 @@
 
 mod app;
 mod assets;
+mod headers_form;
 mod icons;
 mod options_form;
 mod panels;
 mod request_form;
 mod response_view;
+mod split;
 mod theme;
 mod widgets;
 mod worker;
@@ -18,8 +20,8 @@ fn main() -> eframe::Result {
         .with_title("Kite")
         .with_app_id("kite")
         .with_icon(assets::window_icon())
-        .with_inner_size([1000.0, 720.0])
-        .with_min_inner_size([640.0, 420.0]);
+        .with_inner_size([1240.0, 780.0])
+        .with_min_inner_size([860.0, 540.0]);
     let options = eframe::NativeOptions {
         viewport,
         ..Default::default()

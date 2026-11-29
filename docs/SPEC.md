@@ -61,11 +61,11 @@ Targets are proposals. Confirm after the first prototype.
 | Area | Choice | Why |
 |---|---|---|
 | Language | Rust (stable) | Speed, safety, single binary. |
-| GUI | egui via eframe 0.34 | Fast to build, native, small. Weakness: big text editing, so virtualize. The API changes between releases, so the version is pinned. |
+| GUI | egui via eframe 0.36 | Fast to build, native, small. Weakness: big text editing, so virtualize. The API changes between releases, so the version is pinned. |
 | HTTP | reqwest 0.13 (rustls by default, `aws-lc-rs` crypto provider) | No OpenSSL. Building `aws-lc-rs` needs a C compiler. |
 | Async | tokio on a background thread | UI thread never blocks; results come back over a channel. |
 | Storage | one TOML file per request | Readable diffs, comments, simple serde. |
-| Fonts and icons | Inter (OFL), Phosphor icon font via `egui-phosphor` (MIT) | Clean technical look, one icon set. See `docs/DESIGN.md`. |
+| Fonts and icons | Fira Sans (OFL), Phosphor icon font via `egui-phosphor` (MIT) | Large, bold, readable text and one icon set. See `docs/DESIGN.md`. |
 | Tests | built-in `cargo test` | Equivalence-class cases per module. |
 
 Open: JSON/XML syntax highlighting approach. Decide after a prototype with a 5 MB response.
@@ -90,7 +90,7 @@ Open: JSON/XML syntax highlighting approach. Decide after a prototype with a 5 M
 
 ## 8. CI/CD
 
-**CI** (every push and PR), matrix Linux, macOS, Windows:
+**CI** (every push and PR), matrix Ubuntu, macOS, Windows, plus a separate job in an Arch Linux container:
 1. `cargo fmt --check`
 2. `cargo clippy --all-targets -- -D warnings`
 3. `cargo test`
@@ -102,7 +102,7 @@ Open: JSON/XML syntax highlighting approach. Decide after a prototype with a 5 M
    macOS (Apple Silicon, Intel): `.dmg` and `.tar.gz`; Linux (x86_64, aarch64): `.deb`, `.AppImage`, `.tar.gz`;
    Windows (x86_64): `.zip`.
 3. Publish to GitHub Releases with `SHA256SUMS`.
-4. Regenerate the "Supported platforms" table in the README from the platforms that were actually built.
+4. Regenerate the "Supported platforms" badges (shields.io) in the README from the platforms that were actually built.
 
 Notes:
 - GitHub Packages (GHCR, npm, etc.) does not fit a desktop binary. GitHub Releases is the equivalent.
@@ -124,7 +124,7 @@ Notes:
 |---|---|
 | FR-1, FR-2 projects, folders, requests on disk | core done (`storage`), not in the window yet |
 | FR-3 send all HTTP methods | done (`kite-net`), usable from the quick request form |
-| FR-4 edit URL, headers, body | quick form: URL, headers as text, body kinds; no query param table yet |
+| FR-4 edit URL, headers, body | request bar for method and URL; headers as key/value rows; body kinds; no query param table yet |
 | FR-5 environments and variables | core done (`variables`), not in the window yet |
 | FR-6 response viewer | Body (Pretty/raw), Headers, status, time, size; copy and save to file not yet |
 | FR-7 checks | core done (`checks`), not in the window yet |
@@ -133,7 +133,8 @@ Notes:
 | FR-10 copy as cURL | planned (`kite-core/curl.rs`) |
 | FR-11 Markdown docs | planned (`kite-core/docs.rs`) |
 | FR-12 settings file, max response size | planned; the 1 MB display limit is a constant for now |
-| Visual design | done for the quick request screen: dark and light themes, Inter, Phosphor icons, logo (`docs/DESIGN.md`) |
+| Resizable panes | done: draggable divider, minimum widths, reset by double-click (`split.rs`) |
+| Visual design | done for the quick request screen: red accent, dark and light themes, Fira Sans, Phosphor icons, abstract kite logo (`docs/DESIGN.md`) |
 | CD | release workflow for macOS, Linux, Windows (`docs/RELEASING.md`); Homebrew and AUR planned |
 
 Known limitations of the current build:
