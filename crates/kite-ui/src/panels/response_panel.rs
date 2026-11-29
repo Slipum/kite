@@ -1,4 +1,5 @@
 use eframe::egui::{Align, Grid, Layout, RichText, ScrollArea, Ui};
+use eframe::egui::scroll_area::ScrollBarVisibility;
 use kite_core::model::Response;
 
 use crate::app::ResponseState;
@@ -38,30 +39,36 @@ fn empty_state(ui: &mut Ui, p: &Palette) {
 }
 
 fn show_view(ui: &mut Ui, p: &Palette, view: &mut ResponseView) {
-    status_line(ui, p, view);
-    let tabs = [
-        (Tab::Body, format!("{}  Body", icons::BODY)),
-        (
-            Tab::Headers,
-            format!(
-                "{}  Headers ({})",
-                icons::HEADERS,
-                view.response.headers.len()
+    ui.vertical(|ui| {
+        ui.set_width(ui.available_width());
+        status_line(ui, p, view);
+        ui.add_space(8.0);
+        let tabs = [
+            (Tab::Body, format!("{}  Body", icons::BODY)),
+            (
+                Tab::Headers,
+                format!(
+                    "{}  Headers ({})",
+                    icons::HEADERS,
+                    view.response.headers.len()
+                ),
             ),
-        ),
-    ];
-    ui.horizontal(|ui| {
-        tab_bar::show(ui, p, &mut view.tab, &tabs);
-        if view.tab == Tab::Body && view.pretty.is_some() {
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.checkbox(&mut view.show_pretty, format!("{}  Pretty", icons::PRETTY));
-            });
+        ];
+        ui.horizontal(|ui| {
+            ui.set_width(ui.available_width());
+            tab_bar::show(ui, p, &mut view.tab, &tabs);
+            if view.tab == Tab::Body && view.pretty.is_some() {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.checkbox(&mut view.show_pretty, format!("{}  Pretty", icons::PRETTY));
+                });
+            }
+        });
+        ui.add_space(10.0);
+        match view.tab {
+            Tab::Body => body_text(ui, view.displayed()),
+            Tab::Headers => headers_table(ui, p, &view.response),
         }
     });
-    match view.tab {
-        Tab::Body => body_text(ui, view.displayed()),
-        Tab::Headers => headers_table(ui, p, &view.response),
-    }
 }
 
 fn status_line(ui: &mut Ui, p: &Palette, view: &ResponseView) {
@@ -83,7 +90,11 @@ fn status_line(ui: &mut Ui, p: &Palette, view: &ResponseView) {
 }
 
 fn body_text(ui: &mut Ui, text: &str) {
+    let max_h = ui.available_height().max(0.0);
     ScrollArea::vertical()
+        .id_salt("response_body_scroll")
+        .max_height(max_h)
+        .scroll_bar_visibility(ScrollBarVisibility::AlwaysVisible)
         .auto_shrink([false, false])
         .show(ui, |ui| {
             inputs::read_only(ui, text);
@@ -91,7 +102,10 @@ fn body_text(ui: &mut Ui, text: &str) {
 }
 
 fn headers_table(ui: &mut Ui, p: &Palette, response: &Response) {
+    let max_h = ui.available_height().max(0.0);
     ScrollArea::vertical()
+        .id_salt("response_headers_scroll")
+        .max_height(max_h)
         .auto_shrink([false, false])
         .show(ui, |ui| {
             Grid::new("response_headers")

@@ -20,6 +20,16 @@ pub enum ResponseState {
     Failed(String),
 }
 
+const SPLITTER_WIDTH: f32 = 10.0;
+const MIN_PANE_WIDTH: f32 = 220.0;
+
+struct PaneSizes {
+    height: f32,
+    left: egui::Vec2,
+    right: egui::Vec2,
+    usable_width: f32,
+}
+
 pub struct KiteApp {
     worker: Worker,
     form: RequestForm,
@@ -28,6 +38,7 @@ pub struct KiteApp {
     job: Option<Job>,
     state: ResponseState,
     logo: egui::TextureHandle,
+    split_ratio: f32,
 }
 
 impl KiteApp {
@@ -40,6 +51,7 @@ impl KiteApp {
             job: None,
             state: ResponseState::Empty,
             logo: assets::logo_texture(&cc.egui_ctx),
+            split_ratio: 0.5,
         }
     }
 
@@ -90,15 +102,63 @@ impl KiteApp {
         }
     }
 
-    fn draw_panes(&mut self, ui: &mut egui::Ui, p: &Palette) {
+    fn pane_sizes(&self, ui: &egui::Ui) -> PaneSizes {
         let available = ui.available_size();
-        let gap = ui.spacing().item_spacing.x;
-        let size = vec2(((available.x - gap) / 2.0).floor(), available.y.max(240.0));
+        let spacing = ui.spacing().item_spacing.x;
+        let height = available.y.max(0.0);
+        let usable_width = (available.x - SPLITTER_WIDTH - spacing * 2.0).max(0.0);
+        let max_left = (usable_width - MIN_PANE_WIDTH).max(0.0);
+        let min_left = MIN_PANE_WIDTH.min(usable_width);
+        let left_w = (usable_width * self.split_ratio)
+            .clamp(min_left, max_left)
+            .floor();
+        let right_w = (usable_width - left_w).max(0.0).floor();
+
+        PaneSizes {
+            height,
+            left: vec2(left_w, height),
+            right: vec2(right_w, height),
+            usable_width,
+        }
+    }
+
+    fn draw_splitter(
+        &mut self,
+        ui: &mut egui::Ui,
+        p: &Palette,
+        height: f32,
+        left_w: f32,
+        usable_w: f32,
+    ) {
+        let (rect, resp) = ui.allocate_exact_size(vec2(SPLITTER_WIDTH, height), egui::Sense::drag());
+        let resp = resp.on_hover_cursor(egui::CursorIcon::ResizeHorizontal);
+        if resp.dragged() && usable_w > 0.0 {
+            let max_left = (usable_w - MIN_PANE_WIDTH).max(0.0);
+            let min_left = MIN_PANE_WIDTH.min(usable_w);
+            let next_left = (left_w + resp.drag_delta().x).clamp(min_left, max_left);
+            self.split_ratio = next_left / usable_w;
+        }
+        let color = if resp.dragged() || resp.hovered() {
+            p.accent
+        } else {
+            p.border
+        };
+        let width = if resp.dragged() { 2.5 } else { 1.5 };
+        let x = rect.center().x;
+        ui.painter().line_segment(
+            [egui::pos2(x, rect.top() + 6.0), egui::pos2(x, rect.bottom() - 6.0)],
+            egui::Stroke::new(width, color),
+        );
+    }
+
+    fn draw_panes(&mut self, ui: &mut egui::Ui, p: &Palette) {
+        let sizes = self.pane_sizes(ui);
         ui.horizontal_top(|ui| {
-            pane::show(ui, p, size, |ui| {
+            pane::show(ui, p, sizes.left, |ui| {
                 request_panel::show(ui, p, &mut self.form, &mut self.options, &mut self.left_tab);
             });
-            pane::show(ui, p, size, |ui| {
+            self.draw_splitter(ui, p, sizes.height, sizes.left.x, sizes.usable_width);
+            pane::show(ui, p, sizes.right, |ui| {
                 response_panel::show(ui, p, &mut self.state);
             });
         });
