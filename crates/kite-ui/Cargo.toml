@@ -14,7 +14,7 @@ path = "src/main.rs"
 eframe = "0.36.0"
 egui-phosphor = "0.14.0"
 kite-core = { path = "../kite-core" }
-kite-net = { version = "0.1.0", path = "../kite-net" }
+kite-net = { version = "0.2.0", path = "../kite-net" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread"] }
 
 [lints]
