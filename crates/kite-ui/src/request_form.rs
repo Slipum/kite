@@ -80,7 +80,7 @@ mod tests {
 
     #[test]
     fn default_form_has_no_headers() {
-        assert!(RequestForm::default().to_request().headers.is_empty());
+        assert_eq!(RequestForm::default().to_request().headers, []);
     }
 
     #[test]
