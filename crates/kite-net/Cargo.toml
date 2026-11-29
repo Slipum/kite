@@ -10,7 +10,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
-kite-core = { version = "0.1.0", path = "../kite-core" }
+kite-core = { version = "0.2.0", path = "../kite-core" }
 reqwest = { version = "0.13.5", features = ["multipart"] }
 tokio = { version = "1.54.1", features = ["rt", "macros", "sync", "time", "fs"] }
 
