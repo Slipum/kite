@@ -57,8 +57,8 @@ Planned for the first release:
 ## Supported platforms
 
 <!-- PLATFORMS:START -->
+[![Linux](https://img.shields.io/badge/Linux-glibc%202.35%2B%20%C2%B7%20aarch64%2C%20x86__64-FCC624?style=flat-square&labelColor=1D1F24&logo=linux&logoColor=black)](https://github.com/slipum/kite/releases)
 [![macOS](https://img.shields.io/badge/macOS-11%2B%20%C2%B7%20aarch64%2C%20x86__64-000000?style=flat-square&labelColor=1D1F24&logo=apple&logoColor=white)](https://github.com/slipum/kite/releases)
-[![Linux](https://img.shields.io/badge/Linux-glibc%202.35%2B%20%C2%B7%20x86__64%2C%20aarch64-FCC624?style=flat-square&labelColor=1D1F24&logo=linux&logoColor=black)](https://github.com/slipum/kite/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%2B%20%C2%B7%20x86__64-0078D4?style=flat-square&labelColor=1D1F24&logo=windows&logoColor=white)](https://github.com/slipum/kite/releases)
 <!-- PLATFORMS:END -->
 
