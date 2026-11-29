@@ -18,8 +18,7 @@ pub const PRETTY: &str = ph::SPARKLE;
 pub const OK: &str = ph::CHECK_CIRCLE;
 pub const ERROR: &str = ph::WARNING_CIRCLE;
 pub const INFO: &str = ph::INFO;
-#[allow(dead_code)]
-pub const CANCELLED: &str = ph::X_CIRCLE;
+pub const TRASH: &str = ph::TRASH;
 
 #[cfg(test)]
 mod tests {
@@ -29,7 +28,7 @@ mod tests {
     fn every_icon_is_a_single_glyph() {
         let all = [
             SEND, STOP, HEADERS, BODY, SETTINGS, TIME, SIZE, REDIRECT, SECURITY, PRETTY, OK, ERROR,
-            INFO, CANCELLED,
+            INFO, TRASH,
         ];
         for icon in all {
             assert_eq!(icon.chars().count(), 1, "{icon:?}");

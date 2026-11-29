@@ -1,14 +1,15 @@
-use eframe::egui::{self, CentralPanel, Frame, Margin};
+use eframe::egui::{self, CentralPanel, Frame, Margin, vec2};
 use kite_net::NetError;
 
 use crate::assets;
 use crate::options_form::OptionsForm;
-use crate::panels::request_panel::{self, Action};
-use crate::panels::{header_panel, options_panel, response_panel};
+use crate::panels::request_panel::{self, LeftTab};
+use crate::panels::response_panel;
+use crate::panels::top_bar::{self, Action};
 use crate::request_form::RequestForm;
 use crate::response_view::{MAX_SHOWN_BYTES, ResponseView};
 use crate::theme::Palette;
-use crate::widgets::card;
+use crate::widgets::{card, pane};
 use crate::worker::{Job, Worker};
 
 /// What the response area shows.
@@ -23,6 +24,7 @@ pub struct KiteApp {
     worker: Worker,
     form: RequestForm,
     options: OptionsForm,
+    left_tab: LeftTab,
     job: Option<Job>,
     state: ResponseState,
     logo: egui::TextureHandle,
@@ -34,6 +36,7 @@ impl KiteApp {
             worker: Worker::new(),
             form: RequestForm::default(),
             options: OptionsForm::default(),
+            left_tab: LeftTab::Headers,
             job: None,
             state: ResponseState::Empty,
             logo: assets::logo_texture(&cc.egui_ctx),
@@ -72,20 +75,33 @@ impl KiteApp {
         self.state = ResponseState::Failed(NetError::Cancelled.to_string());
     }
 
+    /// Request bar on top, then two equal panes: request on the left, response on the right.
     fn draw(&mut self, ui: &mut egui::Ui) {
         let p = Palette::of(ui);
-        header_panel::show(ui, &p, &self.logo);
         let sending = self.job.is_some();
         let action = card::show(ui, &p, |ui| {
-            request_panel::show(ui, &p, &mut self.form, sending)
+            top_bar::show(ui, &p, &self.logo, &mut self.form, sending)
         });
-        options_panel::show(ui, &p, &mut self.options);
-        card::show(ui, &p, |ui| response_panel::show(ui, &p, &mut self.state));
+        self.draw_panes(ui, &p);
         match action {
             Action::Send => self.send(&ui.ctx().clone()),
             Action::Cancel => self.cancel(),
             Action::None => {}
         }
+    }
+
+    fn draw_panes(&mut self, ui: &mut egui::Ui, p: &Palette) {
+        let available = ui.available_size();
+        let gap = ui.spacing().item_spacing.x;
+        let size = vec2(((available.x - gap) / 2.0).floor(), available.y.max(240.0));
+        ui.horizontal_top(|ui| {
+            pane::show(ui, p, size, |ui| {
+                request_panel::show(ui, p, &mut self.form, &mut self.options, &mut self.left_tab);
+            });
+            pane::show(ui, p, size, |ui| {
+                response_panel::show(ui, p, &mut self.state);
+            });
+        });
     }
 }
 

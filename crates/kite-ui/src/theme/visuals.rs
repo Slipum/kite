@@ -6,7 +6,7 @@ use eframe::egui::{
 use super::fonts;
 use super::palette::Palette;
 
-const RADIUS: u8 = 8;
+const RADIUS: u8 = 10;
 
 /// Colors, corner radius and selection for one theme.
 pub fn visuals(p: &Palette, dark: bool) -> Visuals {
@@ -18,7 +18,7 @@ pub fn visuals(p: &Palette, dark: bool) -> Visuals {
     v.panel_fill = p.bg;
     v.window_fill = p.surface;
     v.window_stroke = Stroke::new(1.0, p.border);
-    v.window_corner_radius = CornerRadius::same(12);
+    v.window_corner_radius = CornerRadius::same(14);
     v.menu_corner_radius = CornerRadius::same(RADIUS);
     v.extreme_bg_color = p.bg;
     v.faint_bg_color = p.surface_alt;
@@ -56,26 +56,28 @@ fn style(widget: &mut WidgetVisuals, fill: Color32, stroke: Stroke, text: Color3
     widget.corner_radius = CornerRadius::same(RADIUS);
 }
 
-/// Type scale and spacing, shared by both themes.
+/// Type scale and spacing, shared by both themes. Text is large and bold on purpose.
 pub fn apply_style(ctx: &Context) {
     ctx.all_styles_mut(|style| {
-        style.spacing.item_spacing = vec2(10.0, 10.0);
-        style.spacing.button_padding = vec2(12.0, 6.0);
-        style.spacing.interact_size.y = 30.0;
+        style.spacing.item_spacing = vec2(12.0, 12.0);
+        style.spacing.button_padding = vec2(16.0, 9.0);
+        style.spacing.interact_size = vec2(40.0, 38.0);
+        style.spacing.icon_width = 20.0;
+        style.spacing.icon_width_inner = 12.0;
         style.text_styles = [
-            (TextStyle::Heading, fonts::semibold(18.0)),
-            (TextStyle::Body, FontId::new(14.0, FontFamily::Proportional)),
+            (TextStyle::Heading, fonts::bold(21.0)),
+            (TextStyle::Body, FontId::new(15.5, FontFamily::Proportional)),
             (
                 TextStyle::Button,
-                FontId::new(14.0, FontFamily::Proportional),
+                FontId::new(15.5, FontFamily::Proportional),
             ),
             (
                 TextStyle::Small,
-                FontId::new(12.0, FontFamily::Proportional),
+                FontId::new(13.5, FontFamily::Proportional),
             ),
             (
                 TextStyle::Monospace,
-                FontId::new(13.0, FontFamily::Monospace),
+                FontId::new(14.5, FontFamily::Monospace),
             ),
         ]
         .into();
