@@ -1,5 +1,5 @@
-use eframe::egui::{Align, Grid, Layout, RichText, ScrollArea, Ui};
 use eframe::egui::scroll_area::ScrollBarVisibility;
+use eframe::egui::{Align, Grid, Layout, RichText, ScrollArea, Ui};
 use kite_core::model::Response;
 
 use crate::app::ResponseState;
@@ -43,30 +43,32 @@ fn show_view(ui: &mut Ui, p: &Palette, view: &mut ResponseView) {
         ui.set_width(ui.available_width());
         status_line(ui, p, view);
         ui.add_space(8.0);
-        let tabs = [
-            (Tab::Body, format!("{}  Body", icons::BODY)),
-            (
-                Tab::Headers,
-                format!(
-                    "{}  Headers ({})",
-                    icons::HEADERS,
-                    view.response.headers.len()
-                ),
-            ),
-        ];
-        ui.horizontal(|ui| {
-            ui.set_width(ui.available_width());
-            tab_bar::show(ui, p, &mut view.tab, &tabs);
-            if view.tab == Tab::Body && view.pretty.is_some() {
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.checkbox(&mut view.show_pretty, format!("{}  Pretty", icons::PRETTY));
-                });
-            }
-        });
+        tab_row(ui, p, view);
         ui.add_space(10.0);
         match view.tab {
             Tab::Body => body_text(ui, view.displayed()),
             Tab::Headers => headers_table(ui, p, &view.response),
+        }
+    });
+}
+
+/// Body / Headers tabs on the left, the Pretty switch on the right.
+fn tab_row(ui: &mut Ui, p: &Palette, view: &mut ResponseView) {
+    let count = view.response.headers.len();
+    let tabs = [
+        (Tab::Body, format!("{}  Body", icons::BODY)),
+        (
+            Tab::Headers,
+            format!("{}  Headers ({count})", icons::HEADERS),
+        ),
+    ];
+    ui.horizontal(|ui| {
+        ui.set_width(ui.available_width());
+        tab_bar::show(ui, p, &mut view.tab, &tabs);
+        if view.tab == Tab::Body && view.pretty.is_some() {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.checkbox(&mut view.show_pretty, format!("{}  Pretty", icons::PRETTY));
+            });
         }
     });
 }

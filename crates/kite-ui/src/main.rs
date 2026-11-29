@@ -8,6 +8,7 @@ mod options_form;
 mod panels;
 mod request_form;
 mod response_view;
+mod split;
 mod theme;
 mod widgets;
 mod worker;

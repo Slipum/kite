@@ -5,7 +5,7 @@
 #   e.g. scripts/package.sh aarch64-apple-darwin v0.1.0 macos-aarch64
 #
 # Run `cargo build --release -p kite-ui --target <target>` first.
-# Results go to dist/. A platform-<label>.txt row feeds the README table.
+# Results go to dist/. A platform-<label>.txt line feeds the README platform badges.
 set -euo pipefail
 
 target=$1
@@ -76,15 +76,22 @@ package_appimage() {
   ARCH=$arch build/appimagetool --appimage-extract-and-run "$appdir" "$dist/Kite-$version-$arch.AppImage"
 }
 
-# One README table row: platform | architecture | built on | packages.
+# One line for the README badges: name|minimum version|architecture|color|logo|logo color.
+# scripts/update_readme_platforms.sh turns these lines into shields.io badges.
 platform_row() {
-  local name built packages arch=${target%%-*}
+  local name min color logo logo_color arch=${target%%-*}
   case $target in
-    *apple*) name=macOS; built="macOS $(sw_vers -productVersion)"; packages=".dmg, .tar.gz" ;;
-    *linux*) name=Linux; built=$(. /etc/os-release && echo "$PRETTY_NAME"); packages=".deb, .AppImage, .tar.gz" ;;
-    *windows*) name=Windows; built="Windows Server (GitHub runner)"; packages=".zip" ;;
+    *apple*)
+      name=macOS; min="${MACOSX_DEPLOYMENT_TARGET:-11.0}"; min="${min%.0}+"
+      color=000000; logo=apple; logo_color=white ;;
+    *linux*)
+      name=Linux; min="glibc $(ldd --version | head -n 1 | grep -o '[0-9][0-9.]*$')+"
+      color=FCC624; logo=linux; logo_color=black ;;
+    *windows*)
+      name=Windows; min="10+"
+      color=0078D4; logo=windows; logo_color=white ;;
   esac
-  echo "| $name | $arch | $built | $packages |" > "$dist/platform-$label.txt"
+  echo "$name|$min|$arch|$color|$logo|$logo_color" > "$dist/platform-$label.txt"
 }
 
 mkdir -p "$dist" build

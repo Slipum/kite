@@ -32,14 +32,17 @@ Add screenshots after running the app, then remove this comment:
 - **Fast.** Native UI with no browser engine: quick start, low memory use.
 - **Files, not a cloud.** Requests are plain TOML files in a folder. Keep them in git.
 - **Local only.** No accounts, no sync, no telemetry.
-- **Looks right.** Dark and light themes that follow your system, one accent color, icons next to every action.
-  See [`docs/DESIGN.md`](docs/DESIGN.md).
+- **Looks right.** Bright red accent, big bold text, dark and light themes that follow your system,
+  icons next to every action. See [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Features
 
 Available now:
 
-- All HTTP methods, headers, and body types: raw, JSON, URL-encoded, multipart, file
+- All HTTP methods and body types: raw, JSON, URL-encoded, multipart, file
+- Headers as key/value rows with on/off switches, like Postman
+- Request bar across the window; request on the left, response on the right,
+  with a draggable divider between them (double-click it to reset to equal halves)
 - Response viewer with Pretty JSON, raw body, headers, status, time and size
 - Cancel a running request; redirects, timeout, proxy and TLS verification options
 
@@ -54,8 +57,18 @@ Planned for the first release:
 ## Supported platforms
 
 <!-- PLATFORMS:START -->
-Filled automatically by CI after the first release.
+[![macOS](https://img.shields.io/badge/macOS-11%2B%20%C2%B7%20aarch64%2C%20x86__64-000000?style=flat-square&labelColor=1D1F24&logo=apple&logoColor=white)](https://github.com/slipum/kite/releases)
+[![Linux](https://img.shields.io/badge/Linux-glibc%202.35%2B%20%C2%B7%20x86__64%2C%20aarch64-FCC624?style=flat-square&labelColor=1D1F24&logo=linux&logoColor=black)](https://github.com/slipum/kite/releases)
+[![Windows](https://img.shields.io/badge/Windows-10%2B%20%C2%B7%20x86__64-0078D4?style=flat-square&labelColor=1D1F24&logo=windows&logoColor=white)](https://github.com/slipum/kite/releases)
 <!-- PLATFORMS:END -->
+
+The badges above are rewritten by the release workflow from the targets that were actually built.
+
+Tested in CI on:
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-latest-E95420?style=flat-square&labelColor=1D1F24&logo=ubuntu&logoColor=white)](.github/workflows/ci.yml)
+[![Arch Linux](https://img.shields.io/badge/Arch%20Linux-rolling-1793D1?style=flat-square&labelColor=1D1F24&logo=archlinux&logoColor=white)](.github/workflows/ci.yml)
+[![macOS](https://img.shields.io/badge/macOS-latest-000000?style=flat-square&labelColor=1D1F24&logo=apple&logoColor=white)](.github/workflows/ci.yml)
+[![Windows](https://img.shields.io/badge/Windows-latest-0078D4?style=flat-square&labelColor=1D1F24&logo=windows&logoColor=white)](.github/workflows/ci.yml)
 
 ## Install
 
@@ -117,7 +130,7 @@ bash scripts/check_file_length.sh
 
 - [egui](https://github.com/emilk/egui) and eframe for the interface
 - [Phosphor Icons](https://phosphoricons.com) (MIT)
-- [Inter](https://rsms.me/inter/) typeface (SIL Open Font License 1.1)
+- [Fira Sans](https://github.com/mozilla/Fira) typeface (SIL Open Font License 1.1)
 
 ## License
 

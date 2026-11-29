@@ -22,16 +22,16 @@ kite/
 │   └── images/                README screenshots
 ├── assets/
 │   ├── icons/                 logo and app icons (generated)
-│   ├── fonts/                 Inter + license
+│   ├── fonts/                 Fira Sans + license
 │   ├── linux/kite.desktop     Linux launcher entry
 │   └── macos/Info.plist.template
 ├── scripts/
 │   ├── check_file_length.sh   fails above 200 lines per file
 │   ├── package.sh             builds .dmg, .deb, .AppImage, archives
-│   ├── update_readme_platforms.sh   rewrites the README platform table
+│   ├── update_readme_platforms.sh   rewrites the README platform badges (shields.io)
 │   └── design/                palette.py, make_icons.py
 ├── .github/
-│   ├── workflows/ci.yml       fmt, clippy, tests, file length
+│   ├── workflows/ci.yml       fmt, clippy, tests, file length; Arch Linux job
 │   ├── workflows/release.yml  build, test, package, publish on a v* tag
 │   └── ISSUE_TEMPLATE/
 └── crates/
@@ -82,24 +82,30 @@ Status: done = implemented with tests, planned = not started.
 
 ## `kite-ui` modules
 
-Current screen: a single "quick request" form (UC-3, UC-4, UC-5, UC-6, UC-12 in part).
-Projects, sidebar tree, tabs, and environments are not in the window yet.
+Current screen: request bar on top, then two panes separated by a draggable divider (request on the left, response on the right).
+It is a "quick request" form (UC-3, UC-4, UC-5, UC-6, UC-12 in part).
+Projects, sidebar tree, request tabs, and environments are not in the window yet.
 
 | Module | Purpose | Status |
 |---|---|---|
 | `main.rs` | Entry point, window options, window icon | done |
 | `build.rs` | Embeds `kite.ico` into the Windows executable | done |
-| `app.rs` | App state (`KiteApp`), polling of the running request, layout | done |
-| `assets.rs` | Compiled-in images: window icon, header logo texture | done |
+| `app.rs` | App state (`KiteApp`), polling of the running request, layout (bar + two panes + divider) | done |
+| `split.rs` | Pure width math for the draggable divider: minimum widths, ratio, drag | done |
+| `assets.rs` | Compiled-in images: window icon, logo texture | done |
 | `icons.rs` | Icon names mapped to Phosphor glyphs | done |
 | `worker.rs` | Tokio runtime on background threads, `Job` with cancel handle and result channel | done |
-| `request_form.rs` | Editable request state, `Name: value` header parsing | done |
+| `headers_form.rs` | Headers editor state: key/value rows with switches, trailing blank row | done |
+| `request_form.rs` | Editable request state, body hints | done |
 | `options_form.rs` | Editable network options, conversion to `NetOptions` | done |
 | `response_view.rs` | Response prepared for display: text, pretty JSON, size, 1 MB cut-off | done |
-| `theme/` | `palette.rs` colors for dark and light, `visuals.rs` egui styles, `fonts.rs` Inter and icon font, `semantic.rs` method and status colors, `contrast.rs` WCAG check (tests only) | done |
-| `widgets/` | One small widget per file: `card`, `chip`, `buttons`, `section_title` | done |
-| `panels/` | `header_panel`, `request_panel`, `options_panel`, `response_panel` | done |
-| `panels/` (sidebar, tabs, environments, settings) | Project tree, request tabs, environment editor | planned |
+| `theme/` | `palette.rs` colors for dark and light, `visuals.rs` egui styles and type scale, `fonts.rs` Fira Sans and icon font, `semantic.rs` method and status colors, `contrast.rs` WCAG check (tests only) | done |
+| `widgets/` | One small widget per file: `card`, `pane`, `chip`, `buttons`, `tab_bar`, `inputs`, `kv_rows` | done |
+| `panels/top_bar.rs` | Logo, method, URL, Send/Cancel | done |
+| `panels/request_panel.rs` | Left pane: Headers, Body, Options tabs | done |
+| `panels/options_panel.rs` | Network options | done |
+| `panels/response_panel.rs` | Status chips, Body and Headers tabs, empty state | done |
+| `panels/` (sidebar, request tabs, environments) | Project tree, request tabs, environment editor | planned |
 
 Not unit-tested: drawing code in `panels/` and `widgets/` (checked by hand).
 Everything with logic (forms, response preparation, worker, palette contrast, theme values) has tests.

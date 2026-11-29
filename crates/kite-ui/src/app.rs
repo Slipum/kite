@@ -8,6 +8,7 @@ use crate::panels::response_panel;
 use crate::panels::top_bar::{self, Action};
 use crate::request_form::RequestForm;
 use crate::response_view::{MAX_SHOWN_BYTES, ResponseView};
+use crate::split::{self, SPLITTER_WIDTH};
 use crate::theme::Palette;
 use crate::widgets::{card, pane};
 use crate::worker::{Job, Worker};
@@ -19,9 +20,6 @@ pub enum ResponseState {
     Done(Box<ResponseView>),
     Failed(String),
 }
-
-const SPLITTER_WIDTH: f32 = 10.0;
-const MIN_PANE_WIDTH: f32 = 220.0;
 
 struct PaneSizes {
     height: f32,
@@ -107,21 +105,16 @@ impl KiteApp {
         let spacing = ui.spacing().item_spacing.x;
         let height = available.y.max(0.0);
         let usable_width = (available.x - SPLITTER_WIDTH - spacing * 2.0).max(0.0);
-        let max_left = (usable_width - MIN_PANE_WIDTH).max(0.0);
-        let min_left = MIN_PANE_WIDTH.min(usable_width);
-        let left_w = (usable_width * self.split_ratio)
-            .clamp(min_left, max_left)
-            .floor();
-        let right_w = (usable_width - left_w).max(0.0).floor();
-
+        let widths = split::widths(usable_width, self.split_ratio);
         PaneSizes {
             height,
-            left: vec2(left_w, height),
-            right: vec2(right_w, height),
+            left: vec2(widths.left, height),
+            right: vec2(widths.right, height),
             usable_width,
         }
     }
 
+    /// The draggable divider. Drag to resize the panes; double-click to reset to equal halves.
     fn draw_splitter(
         &mut self,
         ui: &mut egui::Ui,
@@ -130,25 +123,16 @@ impl KiteApp {
         left_w: f32,
         usable_w: f32,
     ) {
-        let (rect, resp) = ui.allocate_exact_size(vec2(SPLITTER_WIDTH, height), egui::Sense::drag());
+        let size = vec2(SPLITTER_WIDTH, height);
+        let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
         let resp = resp.on_hover_cursor(egui::CursorIcon::ResizeHorizontal);
-        if resp.dragged() && usable_w > 0.0 {
-            let max_left = (usable_w - MIN_PANE_WIDTH).max(0.0);
-            let min_left = MIN_PANE_WIDTH.min(usable_w);
-            let next_left = (left_w + resp.drag_delta().x).clamp(min_left, max_left);
-            self.split_ratio = next_left / usable_w;
+        if resp.dragged() {
+            self.split_ratio = split::dragged_ratio(usable_w, left_w, resp.drag_delta().x);
         }
-        let color = if resp.dragged() || resp.hovered() {
-            p.accent
-        } else {
-            p.border
-        };
-        let width = if resp.dragged() { 2.5 } else { 1.5 };
-        let x = rect.center().x;
-        ui.painter().line_segment(
-            [egui::pos2(x, rect.top() + 6.0), egui::pos2(x, rect.bottom() - 6.0)],
-            egui::Stroke::new(width, color),
-        );
+        if resp.double_clicked() {
+            self.split_ratio = 0.5;
+        }
+        paint_splitter(ui, p, rect, resp.dragged(), resp.hovered());
     }
 
     fn draw_panes(&mut self, ui: &mut egui::Ui, p: &Palette) {
@@ -163,6 +147,24 @@ impl KiteApp {
             });
         });
     }
+}
+
+/// Draws the vertical divider line, highlighted while hovered or dragged.
+fn paint_splitter(ui: &egui::Ui, p: &Palette, rect: egui::Rect, dragged: bool, hovered: bool) {
+    let color = if dragged || hovered {
+        p.accent
+    } else {
+        p.border
+    };
+    let width = if dragged { 2.5 } else { 1.5 };
+    let x = rect.center().x;
+    ui.painter().line_segment(
+        [
+            egui::pos2(x, rect.top() + 6.0),
+            egui::pos2(x, rect.bottom() - 6.0),
+        ],
+        egui::Stroke::new(width, color),
+    );
 }
 
 impl eframe::App for KiteApp {
