@@ -11,10 +11,11 @@ name = "kite"
 path = "src/main.rs"
 
 [dependencies]
-eframe = "0.36.0"
+eframe = { version = "0.36.0", features = ["persistence"] }
 egui-phosphor = "0.14.0"
 kite-core = { path = "../kite-core" }
 kite-net = { version = "0.2.0", path = "../kite-net" }
+rfd = "0.18.0"
 tokio = { version = "1.54.1", features = ["rt-multi-thread"] }
 
 [lints]
@@ -22,3 +23,6 @@ workspace = true
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
+
+[dev-dependencies]
+tempfile = "3.27.0"

@@ -1,180 +1,107 @@
-use eframe::egui::{self, CentralPanel, Frame, Margin, vec2};
-use kite_net::NetError;
+mod dialog_actions;
+mod layout;
+mod project_actions;
+mod tab_actions;
+
+use eframe::egui::{self, CentralPanel, Frame, Key, KeyboardShortcut, Margin, Modifiers};
 
 use crate::assets;
+use crate::dialog::Dialog;
+use crate::env_state::EnvState;
 use crate::options_form::OptionsForm;
-use crate::panels::request_panel::{self, LeftTab};
-use crate::panels::response_panel;
-use crate::panels::top_bar::{self, Action};
-use crate::request_form::RequestForm;
-use crate::response_view::{MAX_SHOWN_BYTES, ResponseView};
-use crate::split::{self, SPLITTER_WIDTH};
+use crate::panels::top_bar::{Action, BarOutput, EnvEvent};
+use crate::project_state::ProjectState;
+use crate::settings::Settings;
+use crate::tabs::Tabs;
 use crate::theme::Palette;
-use crate::widgets::{card, pane};
-use crate::worker::{Job, Worker};
-
-/// What the response area shows.
-pub enum ResponseState {
-    Empty,
-    Sending,
-    Done(Box<ResponseView>),
-    Failed(String),
-}
-
-struct PaneSizes {
-    height: f32,
-    left: egui::Vec2,
-    right: egui::Vec2,
-    usable_width: f32,
-}
+use crate::worker::Worker;
 
 pub struct KiteApp {
     worker: Worker,
-    form: RequestForm,
+    tabs: Tabs,
     options: OptionsForm,
-    left_tab: LeftTab,
-    job: Option<Job>,
-    state: ResponseState,
+    project: ProjectState,
+    env: EnvState,
+    dialog: Option<Dialog>,
+    settings: Settings,
     logo: egui::TextureHandle,
-    split_ratio: f32,
 }
 
 impl KiteApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        Self {
+        let mut app = Self {
             worker: Worker::new(),
-            form: RequestForm::default(),
+            tabs: Tabs::default(),
             options: OptionsForm::default(),
-            left_tab: LeftTab::Headers,
-            job: None,
-            state: ResponseState::Empty,
+            project: ProjectState::default(),
+            env: EnvState::default(),
+            dialog: None,
+            settings: Settings::load(cc.storage),
             logo: assets::logo_texture(&cc.egui_ctx),
-            split_ratio: 0.5,
-        }
-    }
-
-    /// Takes the result of a finished request, if any.
-    fn poll_job(&mut self) {
-        let Some(outcome) = self.job.as_ref().and_then(Job::poll) else {
-            return;
         };
-        self.job = None;
-        self.state = match outcome {
-            Ok(response) => {
-                ResponseState::Done(Box::new(ResponseView::new(response, MAX_SHOWN_BYTES)))
-            }
-            Err(error) => ResponseState::Failed(error.to_string()),
-        };
+        app.reopen_last_project();
+        app
     }
 
-    fn send(&mut self, ctx: &egui::Context) {
-        let request = self.form.to_request();
-        match self.worker.start(ctx, &self.options.to_options(), request) {
-            Ok(job) => {
-                self.job = Some(job);
-                self.state = ResponseState::Sending;
-            }
-            Err(error) => self.state = ResponseState::Failed(error.to_string()),
+    /// Ctrl/Cmd+S saves, +T opens a new tab, +W closes the current one.
+    fn shortcuts(&mut self, ui: &mut egui::Ui) {
+        let save = KeyboardShortcut::new(Modifiers::COMMAND, Key::S);
+        let new_tab = KeyboardShortcut::new(Modifiers::COMMAND, Key::T);
+        let close = KeyboardShortcut::new(Modifiers::COMMAND, Key::W);
+        if ui.input_mut(|input| input.consume_shortcut(&save)) {
+            self.save_current();
+        }
+        if ui.input_mut(|input| input.consume_shortcut(&new_tab)) {
+            self.tabs.new_tab();
+        }
+        if ui.input_mut(|input| input.consume_shortcut(&close)) {
+            self.request_close(self.tabs.active);
         }
     }
 
-    fn cancel(&mut self) {
-        if let Some(job) = self.job.take() {
-            job.cancel.cancel();
-        }
-        self.state = ResponseState::Failed(NetError::Cancelled.to_string());
-    }
-
-    /// Request bar on top, then two equal panes: request on the left, response on the right.
     fn draw(&mut self, ui: &mut egui::Ui) {
         let p = Palette::of(ui);
-        let sending = self.job.is_some();
-        let action = card::show(ui, &p, |ui| {
-            top_bar::show(ui, &p, &self.logo, &mut self.form, sending)
-        });
-        self.draw_panes(ui, &p);
-        match action {
-            Action::Send => self.send(&ui.ctx().clone()),
-            Action::Cancel => self.cancel(),
+        let bar = self.draw_top_bar(ui, &p);
+        self.draw_body(ui, &p);
+        self.apply_bar(&ui.ctx().clone(), bar);
+    }
+
+    /// Sends or cancels the current request; switches or manages environments.
+    fn apply_bar(&mut self, ctx: &egui::Context, bar: BarOutput) {
+        match bar.action {
+            Action::Send => {
+                let vars = self.env.variables();
+                let options = self.options.to_options();
+                self.tabs
+                    .current_mut()
+                    .start(&self.worker, ctx, &options, &vars);
+            }
+            Action::Cancel => self.tabs.current_mut().cancel(),
             Action::None => {}
         }
-    }
-
-    fn pane_sizes(&self, ui: &egui::Ui) -> PaneSizes {
-        let available = ui.available_size();
-        let spacing = ui.spacing().item_spacing.x;
-        let height = available.y.max(0.0);
-        let usable_width = (available.x - SPLITTER_WIDTH - spacing * 2.0).max(0.0);
-        let widths = split::widths(usable_width, self.split_ratio);
-        PaneSizes {
-            height,
-            left: vec2(widths.left, height),
-            right: vec2(widths.right, height),
-            usable_width,
+        match bar.env {
+            Some(EnvEvent::Select(name)) => self.select_env(name),
+            Some(EnvEvent::Manage) => self.env.window_open = true,
+            None => {}
         }
     }
-
-    /// The draggable divider. Drag to resize the panes; double-click to reset to equal halves.
-    fn draw_splitter(
-        &mut self,
-        ui: &mut egui::Ui,
-        p: &Palette,
-        height: f32,
-        left_w: f32,
-        usable_w: f32,
-    ) {
-        let size = vec2(SPLITTER_WIDTH, height);
-        let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
-        let resp = resp.on_hover_cursor(egui::CursorIcon::ResizeHorizontal);
-        if resp.dragged() {
-            self.split_ratio = split::dragged_ratio(usable_w, left_w, resp.drag_delta().x);
-        }
-        if resp.double_clicked() {
-            self.split_ratio = 0.5;
-        }
-        paint_splitter(ui, p, rect, resp.dragged(), resp.hovered());
-    }
-
-    fn draw_panes(&mut self, ui: &mut egui::Ui, p: &Palette) {
-        let sizes = self.pane_sizes(ui);
-        ui.horizontal_top(|ui| {
-            pane::show(ui, p, sizes.left, |ui| {
-                request_panel::show(ui, p, &mut self.form, &mut self.options, &mut self.left_tab);
-            });
-            self.draw_splitter(ui, p, sizes.height, sizes.left.x, sizes.usable_width);
-            pane::show(ui, p, sizes.right, |ui| {
-                response_panel::show(ui, p, &mut self.state);
-            });
-        });
-    }
-}
-
-/// Draws the vertical divider line, highlighted while hovered or dragged.
-fn paint_splitter(ui: &egui::Ui, p: &Palette, rect: egui::Rect, dragged: bool, hovered: bool) {
-    let color = if dragged || hovered {
-        p.accent
-    } else {
-        p.border
-    };
-    let width = if dragged { 2.5 } else { 1.5 };
-    let x = rect.center().x;
-    ui.painter().line_segment(
-        [
-            egui::pos2(x, rect.top() + 6.0),
-            egui::pos2(x, rect.bottom() - 6.0),
-        ],
-        egui::Stroke::new(width, color),
-    );
 }
 
 impl eframe::App for KiteApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.poll_job();
+        self.poll_tabs();
+        self.shortcuts(ui);
+        self.autosave(ui.ctx());
         let frame = Frame::new()
             .fill(ui.visuals().panel_fill)
             .inner_margin(Margin::same(16));
         CentralPanel::default()
             .frame(frame)
             .show(ui, |ui| self.draw(ui));
+        self.draw_windows(&ui.ctx().clone());
+    }
+
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.settings.save(storage);
     }
 }

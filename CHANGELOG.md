@@ -24,6 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   with checksums (`docs/RELEASING.md`).
 - CI: formatting, Clippy (pedantic), tests and file length check.
 
+- Projects in the window: open a folder with the system dialog (offers to create `project.toml`
+  in a plain folder), sidebar tree, create / rename / delete folders and requests (context menu).
+- Request tabs: several requests at once, unsaved-change dot, close with confirmation,
+  tabs follow renames and deletes. Shortcuts: Ctrl/Cmd+S, +T, +W.
+- Environments: `environments/<name>.toml` files, picker in the request bar, editor window,
+  `{{variables}}` replaced when sending (an unknown variable is reported by name).
+  The active environment is stored in `project.toml`.
+- Saving: manual (Ctrl/Cmd+S) and optional autosave one second after a change.
+- The app remembers the last project, autosave, and the divider positions between runs.
+- `kite-core`: `storage::environments` (list, save, delete, set active) and `request_ops::save_request`.
+
 ### Fixed
 - Tab content (Headers, Body, Options; Body, Headers) is drawn below the tab bar, not beside it.
 - The right pane no longer runs past the window edge; panes are sized from the usable width

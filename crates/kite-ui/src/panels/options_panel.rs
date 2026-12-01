@@ -5,8 +5,9 @@ use crate::options_form::OptionsForm;
 use crate::theme::{Palette, bold};
 use crate::widgets::inputs;
 
-/// Network options for every request.
-pub fn show(ui: &mut Ui, p: &Palette, options: &mut OptionsForm) {
+/// Options for every request: autosave and the network settings.
+pub fn show(ui: &mut Ui, p: &Palette, options: &mut OptionsForm, autosave: &mut bool) {
+    ui.checkbox(autosave, format!("{}  Autosave requests", icons::SAVE));
     ui.checkbox(
         &mut options.follow_redirects,
         format!("{}  Follow redirects", icons::REDIRECT),
