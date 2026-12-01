@@ -92,7 +92,6 @@ fn status_line(ui: &mut Ui, p: &Palette, view: &ResponseView) {
 }
 
 fn body_text(ui: &mut Ui, text: &str) {
-    let max_h = ui.available_height();
     ScrollArea::vertical()
         .id_salt("response_body_scroll")
         .scroll_bar_visibility(ScrollBarVisibility::AlwaysVisible)
@@ -103,7 +102,6 @@ fn body_text(ui: &mut Ui, text: &str) {
 }
 
 fn headers_table(ui: &mut Ui, p: &Palette, response: &Response) {
-    let max_h = ui.available_height();
     ScrollArea::vertical()
         .id_salt("response_headers_scroll")
         .auto_shrink([false, false])

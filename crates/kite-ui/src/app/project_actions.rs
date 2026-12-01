@@ -35,6 +35,10 @@ impl KiteApp {
             SidebarEvent::NewFolder(parent) => Dialog::new(DialogKind::NewFolder { parent }, ""),
             SidebarEvent::Rename(path, name) => Dialog::new(DialogKind::Rename { path }, name),
             SidebarEvent::Delete(path, name) => Dialog::new(DialogKind::Delete { path, name }, ""),
+            SidebarEvent::Move(from, to_dir) => {
+                self.move_node(&from, &to_dir);
+                return;
+            }
         };
         self.dialog = Some(dialog);
     }
@@ -116,6 +120,19 @@ impl KiteApp {
         };
         if let Err(error) = result {
             self.project.complain(&error.to_string());
+        }
+    }
+
+    fn move_node(&mut self, from: &Path, to_dir: &Path) {
+        if from.parent() == Some(to_dir) || from == to_dir {
+            return;
+        }
+        match self.project.move_node(from, to_dir) {
+            Ok(moved) => {
+                self.tabs.path_renamed(from, &moved);
+                self.project.say("Moved.");
+            }
+            Err(error) => self.project.complain(&error.to_string()),
         }
     }
 }

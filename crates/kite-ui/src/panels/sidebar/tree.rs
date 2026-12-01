@@ -1,7 +1,9 @@
 use std::path::{Path, PathBuf};
 
 use eframe::egui::text::{LayoutJob, TextFormat};
-use eframe::egui::{CollapsingHeader, FontFamily, FontId, Response, RichText, Ui};
+use eframe::egui::{
+    CollapsingHeader, CornerRadius, FontFamily, FontId, Response, RichText, Sense, Stroke, Ui,
+};
 use kite_core::model::{Method, Request};
 use kite_core::storage::{FolderNode, Node, RequestNode};
 
@@ -16,6 +18,7 @@ pub enum SidebarEvent {
     NewFolder(PathBuf),
     Rename(PathBuf, String),
     Delete(PathBuf, String),
+    Move(PathBuf, PathBuf),
     OpenProject,
     Reload,
 }
@@ -47,9 +50,36 @@ fn folder_node(
         .id_salt(&folder.dir)
         .default_open(true)
         .show(ui, |ui| show_nodes(ui, p, &folder.children, active, events));
+    drop_target(ui, p, &response.header_response, &folder.dir, events);
     response
         .header_response
         .context_menu(|ui| folder_menu(ui, folder, events));
+}
+
+fn drop_target(
+    ui: &Ui,
+    p: &Palette,
+    header: &Response,
+    target_dir: &Path,
+    events: &mut Vec<SidebarEvent>,
+) {
+    let hovered = header.dnd_hover_payload::<PathBuf>().is_some();
+    if hovered {
+        ui.painter().rect_stroke(
+            header.rect.expand(1.0),
+            CornerRadius::same(6),
+            Stroke::new(1.5, p.accent),
+            eframe::egui::StrokeKind::Inside,
+        );
+    }
+    if let Some(source) = header.dnd_release_payload::<PathBuf>()
+        && *source != target_dir
+    {
+        events.push(SidebarEvent::Move(
+            (*source).clone(),
+            target_dir.to_path_buf(),
+        ));
+    }
 }
 
 fn folder_menu(ui: &mut Ui, folder: &FolderNode, events: &mut Vec<SidebarEvent>) {
@@ -88,27 +118,43 @@ fn request_node(
 ) {
     let selected = active == Some(node.path.as_path());
     let label = row_label(p, node.request.method, &node.request.name);
-    let response: Response = ui.selectable_label(selected, label);
+    let response: Response =
+        ui.add(eframe::egui::Button::selectable(selected, label).sense(Sense::click_and_drag()));
+    response.dnd_set_drag_payload(node.path.clone());
+    paint_drag_hover(ui, p, &response);
     if response.clicked() {
         events.push(SidebarEvent::Open(
             node.path.clone(),
             Box::new(node.request.clone()),
         ));
     }
-    response.context_menu(|ui| {
-        if ui.button(format!("{}  Rename", icons::RENAME)).clicked() {
-            events.push(SidebarEvent::Rename(
-                node.path.clone(),
-                node.request.name.clone(),
-            ));
-        }
-        if ui.button(format!("{}  Delete", icons::TRASH)).clicked() {
-            events.push(SidebarEvent::Delete(
-                node.path.clone(),
-                node.request.name.clone(),
-            ));
-        }
-    });
+    response.context_menu(|ui| request_menu(ui, node, events));
+}
+
+fn paint_drag_hover(ui: &Ui, p: &Palette, response: &Response) {
+    if response.dnd_hover_payload::<PathBuf>().is_some() {
+        ui.painter().rect_stroke(
+            response.rect.expand(1.0),
+            CornerRadius::same(6),
+            Stroke::new(1.5, p.accent),
+            eframe::egui::StrokeKind::Inside,
+        );
+    }
+}
+
+fn request_menu(ui: &mut Ui, node: &RequestNode, events: &mut Vec<SidebarEvent>) {
+    if ui.button(format!("{}  Rename", icons::RENAME)).clicked() {
+        events.push(SidebarEvent::Rename(
+            node.path.clone(),
+            node.request.name.clone(),
+        ));
+    }
+    if ui.button(format!("{}  Delete", icons::TRASH)).clicked() {
+        events.push(SidebarEvent::Delete(
+            node.path.clone(),
+            node.request.name.clone(),
+        ));
+    }
 }
 
 /// The method in its color, then the request name.

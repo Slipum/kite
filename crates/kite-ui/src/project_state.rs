@@ -90,6 +90,13 @@ impl ProjectState {
             is_error: true,
         });
     }
+
+    /// Moves a folder or request file into `to_dir`. Returns the new path.
+    pub fn move_node(&mut self, from: &Path, to_dir: &Path) -> Result<PathBuf, StorageError> {
+        let moved = node_ops::move_node(from, to_dir)?;
+        self.reload()?;
+        Ok(moved)
+    }
 }
 
 #[cfg(test)]
