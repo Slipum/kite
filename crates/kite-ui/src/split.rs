@@ -9,6 +9,12 @@ pub const SPLITTER_WIDTH: f32 = 10.0;
 /// Narrowest a pane may get while there is room for two.
 pub const MIN_PANE_WIDTH: f32 = 220.0;
 
+/// Narrowest the project sidebar may get.
+pub const MIN_SIDEBAR_WIDTH: f32 = 200.0;
+/// Widest the sidebar may get, as a share of the window width.
+pub const MAX_SIDEBAR_SHARE: f32 = 0.4;
+const DEFAULT_SIDEBAR_WIDTH: f32 = 260.0;
+
 /// Widths of the two panes. They always add up to the usable width.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Split {
@@ -36,6 +42,23 @@ pub fn widths(usable: f32, ratio: f32) -> Split {
     }
 }
 
+/// The sidebar width to use for a window of `total` points: the wanted width,
+/// kept between [`MIN_SIDEBAR_WIDTH`] and [`MAX_SIDEBAR_SHARE`] of the window,
+/// and never more than half of it. Never panics.
+pub fn sidebar_width(total: f32, wanted: f32) -> f32 {
+    let total = total.max(0.0);
+    let wanted = if wanted.is_finite() {
+        wanted
+    } else {
+        DEFAULT_SIDEBAR_WIDTH
+    };
+    let max = (total * MAX_SIDEBAR_SHARE).max(MIN_SIDEBAR_WIDTH);
+    wanted
+        .clamp(MIN_SIDEBAR_WIDTH, max)
+        .min(total / 2.0)
+        .floor()
+}
+
 /// The new ratio after the divider moved by `delta` points.
 /// `left` is the current width of the left pane.
 pub fn dragged_ratio(usable: f32, left: f32, delta: f32) -> f32 {
@@ -57,15 +80,6 @@ mod tests {
         );
     }
 
-    fn assert_approx_eq(actual: f32, expected: f32) {
-        let eps = 1e-5_f32.max(expected.abs() * 1e-5);
-        assert!(
-            (actual - expected).abs() <= eps,
-            "expect {expected}, received {actual} (difference = {}, eps = {eps})",
-            (actual - expected).abs()
-        );
-    }
-
     #[test]
     fn default_ratio_gives_equal_halves() {
         assert_eq!(
@@ -79,17 +93,17 @@ mod tests {
 
     #[test]
     fn follows_the_ratio_inside_the_limits() {
-        assert_approx_eq(widths(1000.0, 0.3).left, 300.0);
+        assert!((widths(1000.0, 0.3).left - 300.0).abs() < f32::EPSILON);
     }
 
     #[test]
     fn left_pane_keeps_its_minimum() {
-        assert_approx_eq(widths(1000.0, 0.05).left, MIN_PANE_WIDTH);
+        assert!((widths(1000.0, 0.05).left - MIN_PANE_WIDTH).abs() < f32::EPSILON);
     }
 
     #[test]
     fn right_pane_keeps_its_minimum() {
-        assert_approx_eq(widths(1000.0, 0.99).right, MIN_PANE_WIDTH);
+        assert!((widths(1000.0, 0.99).right - MIN_PANE_WIDTH).abs() < f32::EPSILON);
     }
 
     #[test]
@@ -129,8 +143,8 @@ mod tests {
 
     #[test]
     fn invalid_ratio_falls_back_to_the_middle() {
-        assert_approx_eq(widths(1000.0, f32::NAN).left, 500.0);
-        assert_approx_eq(widths(1000.0, f32::INFINITY).left, 500.0);
+        assert!((widths(1000.0, f32::NAN).left - 500.0).abs() < f32::EPSILON);
+        assert!((widths(1000.0, f32::INFINITY).left - 500.0).abs() < f32::EPSILON);
     }
 
     #[test]
@@ -144,18 +158,40 @@ mod tests {
 
     #[test]
     fn drag_moves_the_ratio_by_the_delta() {
-        assert_approx_eq(dragged_ratio(1000.0, 500.0, 100.0), 0.6);
-        assert_approx_eq(dragged_ratio(1000.0, 500.0, -100.0), 0.4);
+        assert!((dragged_ratio(1000.0, 500.0, 100.0) - 0.6).abs() < f32::EPSILON);
+        assert!((dragged_ratio(1000.0, 500.0, -100.0) - 0.4).abs() < f32::EPSILON);
     }
 
     #[test]
     fn drag_is_limited_to_the_whole_width() {
-        assert_approx_eq(dragged_ratio(1000.0, 500.0, 9999.0), 1.0);
-        assert_approx_eq(dragged_ratio(1000.0, 500.0, -9999.0), 0.0);
+        assert!((dragged_ratio(1000.0, 500.0, 9999.0) - 1.0).abs() < f32::EPSILON);
+        assert!((dragged_ratio(1000.0, 500.0, -9999.0) - 0.0).abs() < f32::EPSILON);
     }
 
     #[test]
     fn drag_without_width_keeps_the_middle() {
-        assert_approx_eq(dragged_ratio(0.0, 0.0, 50.0), 0.5);
+        assert!((dragged_ratio(0.0, 0.0, 50.0) - 0.5).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn sidebar_keeps_a_normal_width() {
+        assert!((sidebar_width(1200.0, 260.0) - 260.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn sidebar_is_limited_to_its_minimum_and_maximum() {
+        assert!((sidebar_width(1200.0, 50.0) - MIN_SIDEBAR_WIDTH).abs() < f32::EPSILON);
+        assert!((sidebar_width(1000.0, 900.0) - 400.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn sidebar_never_takes_more_than_half_of_a_tiny_window() {
+        assert!((sidebar_width(300.0, 260.0) - 150.0).abs() < f32::EPSILON);
+        assert!((sidebar_width(-5.0, 260.0) - 0.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn sidebar_with_an_invalid_wanted_width_uses_the_default() {
+        assert!((sidebar_width(1200.0, f32::NAN) - 260.0).abs() < f32::EPSILON);
     }
 }

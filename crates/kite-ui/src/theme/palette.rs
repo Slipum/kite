@@ -1,4 +1,4 @@
-use eframe::egui::{Color32, Ui};
+use eframe::egui::{Color32, Context, Ui};
 
 /// Every color of the app. Values come from `scripts/design/palette.py`;
 /// keep both in sync. See `docs/DESIGN.md`.
@@ -61,6 +61,15 @@ impl Palette {
     }
 
     /// The palette that matches the theme the `Ui` is drawn in.
+    /// The palette for windows that are drawn from the `Context`, such as dialogs.
+    pub fn of_ctx(ctx: &Context) -> Self {
+        if ctx.style_of(ctx.theme()).visuals.dark_mode {
+            Self::dark()
+        } else {
+            Self::light()
+        }
+    }
+
     pub fn of(ui: &Ui) -> Self {
         if ui.visuals().dark_mode {
             Self::dark()

@@ -18,6 +18,15 @@ pub fn method_color(method: Method, p: &Palette) -> Color32 {
     }
 }
 
+/// A label that fits in a narrow list: `DEL` for DELETE, `OPT` for OPTIONS.
+pub const fn short_label(method: Method) -> &'static str {
+    match method {
+        Method::Delete => "DEL",
+        Method::Options => "OPT",
+        other => other.as_str(),
+    }
+}
+
 /// The first digit of an HTTP status code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StatusClass {
@@ -105,5 +114,13 @@ mod tests {
         assert_eq!(StatusClass::of(200).color(&p), p.success);
         assert_eq!(StatusClass::of(500).color(&p), p.danger);
         assert_eq!(StatusClass::of(200).icon(), icons::OK);
+    }
+
+    #[test]
+    fn short_labels_are_at_most_five_characters_and_unique() {
+        let labels: HashSet<&str> = Method::ALL.iter().map(|m| short_label(*m)).collect();
+        assert_eq!(labels.len(), Method::ALL.len());
+        assert!(labels.iter().all(|label| label.len() <= 5));
+        assert_eq!(short_label(Method::Delete), "DEL");
     }
 }

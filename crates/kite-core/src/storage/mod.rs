@@ -1,5 +1,6 @@
 //! Reading and writing a Kite project folder.
 
+pub mod environments;
 mod error;
 pub mod file_name;
 pub mod folder_ops;

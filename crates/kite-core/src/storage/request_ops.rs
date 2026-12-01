@@ -37,6 +37,12 @@ pub fn rename_request(path: &Path, new_name: &str) -> Result<PathBuf> {
     Ok(target)
 }
 
+/// Overwrites the request file at `path`. The file name is not changed,
+/// even when the request name inside differs from it.
+pub fn save_request(path: &Path, request: &Request) -> Result<()> {
+    toml_file::write(path, request)
+}
+
 fn request_path(parent: &Path, name: &str) -> Result<PathBuf> {
     Ok(parent.join(format!("{}.toml", file_stem(name)?)))
 }
@@ -109,5 +115,28 @@ mod tests {
         let renamed = rename_request(&path, "Ping").unwrap();
         assert_eq!(renamed, path);
         assert_eq!(toml_file::read::<Request>(&renamed).unwrap().name, "Ping");
+    }
+
+    #[test]
+    fn save_request_overwrites_the_file_in_place() {
+        let root = tempfile::tempdir().unwrap();
+        let path = create_request(root.path(), &request("Ping")).unwrap();
+        let mut changed = request("Ping");
+        changed.url = "http://changed".to_owned();
+        save_request(&path, &changed).unwrap();
+        assert_eq!(
+            toml_file::read::<Request>(&path).unwrap().url,
+            "http://changed"
+        );
+    }
+
+    #[test]
+    fn save_request_into_a_missing_folder_is_an_io_error() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("gone").join("x.toml");
+        assert!(matches!(
+            save_request(&path, &request("x")),
+            Err(StorageError::Io { .. })
+        ));
     }
 }

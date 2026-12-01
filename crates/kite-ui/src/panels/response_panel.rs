@@ -2,9 +2,9 @@ use eframe::egui::scroll_area::ScrollBarVisibility;
 use eframe::egui::{Align, Grid, Layout, RichText, ScrollArea, Ui};
 use kite_core::model::Response;
 
-use crate::app::ResponseState;
 use crate::icons;
 use crate::response_view::{ResponseView, Tab};
+use crate::tab_state::ResponseState;
 use crate::theme::semantic::StatusClass;
 use crate::theme::{Palette, bold};
 use crate::widgets::{chip, inputs, tab_bar};
@@ -92,10 +92,8 @@ fn status_line(ui: &mut Ui, p: &Palette, view: &ResponseView) {
 }
 
 fn body_text(ui: &mut Ui, text: &str) {
-    let max_h = ui.available_height().max(0.0);
     ScrollArea::vertical()
         .id_salt("response_body_scroll")
-        .max_height(max_h)
         .scroll_bar_visibility(ScrollBarVisibility::AlwaysVisible)
         .auto_shrink([false, false])
         .show(ui, |ui| {
@@ -104,10 +102,8 @@ fn body_text(ui: &mut Ui, text: &str) {
 }
 
 fn headers_table(ui: &mut Ui, p: &Palette, response: &Response) {
-    let max_h = ui.available_height().max(0.0);
     ScrollArea::vertical()
         .id_salt("response_headers_scroll")
-        .max_height(max_h)
         .auto_shrink([false, false])
         .show(ui, |ui| {
             Grid::new("response_headers")

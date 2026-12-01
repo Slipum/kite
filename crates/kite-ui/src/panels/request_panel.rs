@@ -22,6 +22,7 @@ pub fn show(
     p: &Palette,
     form: &mut RequestForm,
     options: &mut OptionsForm,
+    autosave: &mut bool,
     tab: &mut LeftTab,
 ) {
     ui.vertical(|ui| {
@@ -37,7 +38,7 @@ pub fn show(
         match tab {
             LeftTab::Headers => kv_rows::show(ui, p, &mut form.headers),
             LeftTab::Body => body_editor(ui, p, form),
-            LeftTab::Options => options_panel::show(ui, p, options),
+            LeftTab::Options => options_panel::show(ui, p, options, autosave),
         }
     });
 }

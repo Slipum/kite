@@ -15,8 +15,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
 </p>
 
-> **Status:** early development. The quick request screen works; projects, tabs and environments
-> are being added. See [`docs/SPEC.md`](docs/SPEC.md) for the current status.
+> **Status:** early development. Projects, tabs and environments work; checks, cURL export and
+> docs generation are next. See [`docs/SPEC.md`](docs/SPEC.md) for the current status.
 
 <!--
 Add screenshots after running the app, then remove this comment:
@@ -41,18 +41,22 @@ Available now:
 
 - All HTTP methods and body types: raw, JSON, URL-encoded, multipart, file
 - Headers as key/value rows with on/off switches, like Postman
-- Request bar across the window; request on the left, response on the right,
-  with a draggable divider between them (double-click it to reset to equal halves)
+- **Projects**: a project is a folder; every request is a TOML file you can keep in git
+- **Sidebar** with the folder tree: open a project, create, rename and delete folders and requests
+- **Request tabs** with unsaved-change dots; Ctrl/Cmd+S saves, Ctrl/Cmd+T opens, Ctrl/Cmd+W closes a tab
+- **Environments** with `{{variables}}`, switchable from the request bar
+- Autosave (optional, in the Options tab)
 - Response viewer with Pretty JSON, raw body, headers, status, time and size
 - Cancel a running request; redirects, timeout, proxy and TLS verification options
+- Resizable sidebar and request/response panes (drag the dividers, double-click to reset)
 
-Planned for the first release:
+Planned for the first stable release:
 
-- Folders to group requests, one project per folder
-- Environments and `{{variables}}`
-- Declarative response checks (status, header, JSON path, time)
+- Declarative response checks in the window (the file format and engine exist)
 - Copy a request as cURL
 - Generate project documentation as Markdown
+
+See [`docs/SPEC.md`](docs/SPEC.md) and [`docs/USE_CASES.md`](docs/USE_CASES.md).
 
 ## Supported platforms
 

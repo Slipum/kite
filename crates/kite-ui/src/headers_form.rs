@@ -68,89 +68,32 @@ impl HeadersForm {
             .collect()
     }
 
+    /// Builds the editor from (key, value) pairs, with a blank row at the end.
+    pub fn from_pairs(pairs: impl IntoIterator<Item = (String, String)>) -> Self {
+        let rows = pairs.into_iter().map(|(key, value)| HeaderRow {
+            enabled: true,
+            key,
+            value,
+        });
+        let mut form = Self {
+            rows: rows.collect(),
+        };
+        form.ensure_trailing_row();
+        form
+    }
+
+    /// The enabled rows with a name as (key, value) pairs, in order, trimmed.
+    pub fn to_pairs(&self) -> Vec<(String, String)> {
+        let active = self.rows.iter().filter(|row| row.is_active());
+        active
+            .map(|row| (row.key.trim().to_owned(), row.value.trim().to_owned()))
+            .collect()
+    }
+
     pub fn active_count(&self) -> usize {
         self.rows.iter().filter(|row| row.is_active()).count()
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn row(enabled: bool, key: &str, value: &str) -> HeaderRow {
-        HeaderRow {
-            enabled,
-            key: key.to_owned(),
-            value: value.to_owned(),
-        }
-    }
-
-    fn form(rows: Vec<HeaderRow>) -> HeadersForm {
-        HeadersForm { rows }
-    }
-
-    #[test]
-    fn starts_with_one_blank_row() {
-        assert_eq!(HeadersForm::default().rows, vec![HeaderRow::blank()]);
-    }
-
-    #[test]
-    fn adds_a_blank_row_only_when_the_last_one_is_filled() {
-        let mut f = form(vec![row(true, "A", "1")]);
-        f.ensure_trailing_row();
-        assert_eq!(f.rows.len(), 2);
-        f.ensure_trailing_row();
-        assert_eq!(f.rows.len(), 2);
-    }
-
-    #[test]
-    fn empty_form_gets_a_blank_row() {
-        let mut f = form(Vec::new());
-        f.ensure_trailing_row();
-        assert_eq!(f.rows.len(), 1);
-    }
-
-    #[test]
-    fn sends_enabled_named_rows_in_order_and_trimmed() {
-        let f = form(vec![
-            row(true, " A ", " 1 "),
-            row(true, "A", "2"),
-            row(true, "", "x"),
-        ]);
-        let headers = f.to_headers();
-        assert_eq!(headers.len(), 2);
-        assert_eq!(
-            (headers[0].name.as_str(), headers[0].value.as_str()),
-            ("A", "1")
-        );
-        assert_eq!(headers[1].value, "2");
-    }
-
-    #[test]
-    fn disabled_rows_are_not_sent_or_counted() {
-        let f = form(vec![row(false, "A", "1"), row(true, "B", "2")]);
-        assert_eq!(f.to_headers().len(), 1);
-        assert_eq!(f.active_count(), 1);
-    }
-
-    #[test]
-    fn a_row_with_only_a_value_is_not_sent() {
-        assert_eq!(form(vec![row(true, " ", "v")]).active_count(), 0);
-    }
-
-    #[test]
-    fn remove_deletes_the_row_and_keeps_a_trailing_blank() {
-        let mut f = form(vec![row(true, "A", "1"), HeaderRow::blank()]);
-        f.remove(0);
-        assert_eq!(f.rows, vec![HeaderRow::blank()]);
-        f.remove(0);
-        assert_eq!(f.rows, vec![HeaderRow::blank()]);
-    }
-
-    #[test]
-    fn remove_out_of_range_changes_nothing() {
-        let mut f = form(vec![row(true, "A", "1"), HeaderRow::blank()]);
-        f.remove(9);
-        assert_eq!(f.rows.len(), 2);
-    }
-}
+mod tests;
